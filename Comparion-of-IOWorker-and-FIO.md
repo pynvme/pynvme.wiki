@@ -1,10 +1,64 @@
+In pynvme, we use IOWorker for performance test. Pynvme is based on SPDK, which eliminates the cost of interrupt and system call, so pynvme IOWorker has little overhead in host side. In the page, we compare test results of ioworker and fio. 
 
-# test process
+# Environment
+- OS: CentOS 7
+- CPU: Intel Core i5-7Y54, 2 core 4 threads
 
+# Process
+1. format the DUT drive
+2. run fio: 4K sequential read, 64QD, Queue count is 1, 2, and 4 respectively, for 10 seconds
+3. run pynvme ioworker: 4K sequential read, 64QD, Queue count is 1, 2, and 4 respectively, for 10 seconds
+4. repeated each test for 3 times
+4. collect IOPS data
+5. collect latency distribution data, queue count = 1
 
+We did format the drive before test, so read not touch down to NAND. It gave us the best performance and heaviest loading to host software (e.g. ioworker and fio). 
 
-# ioworker scripts
+# Result
 
+## IOPS
+
+pynvme
+
+| Q count | 1 | 2 | 4 |  
+|---------|---|---|---|
+|test 1   |358|358|358|
+|test 2   |359|358|356|
+|test 3   |359|359|359|
+
+fio
+
+| Q count | 1 | 2 | 4 |  
+|---------|---|---|---|
+|test 1   |200|332|353|
+|test 2   |211|319|340|
+|test 3   |211|248|354|
+
+We can find that pynvme has higher performance than fio, as well as better consistency. 
+
+## latency distribution
+
+pynvme
+
+|percentile|  1 | 10 | 50 | 90 | 99 |99.9|99.99|
+|----------|----|----|----|----|----|----|-----|
+|  1       |171 |173 |175 |185 |190 |246 |630  |
+|  2       |171 |173 |175 |184 |189 |229 |628  |
+|  3       |169 |172 |175 |185 |195 |235 |626  |
+
+fio
+
+|percentile|  1 | 10 | 50 | 90 | 99 |99.9|99.99|
+|----------|----|----|----|----|----|----|-----|
+|  1       |289 |297 |314 |322 |355 |494 |693  |
+|  2       |273 |277 |289 |318 |420 |553 |1106 |
+|  3       |273 |277 |293 |318 |367 |644 |1467 |
+
+We can find that pynvme has shorter latency than fio. 
+
+# Scripts
+Fore more details, pleaser refer the scripts and data below. 
+Test scripts of pynvme:
 ```python
 @pytest.mark.parametrize("qcount", [1, 2, 4])
 def test_ioworker_iops_multiple_queue(nvme0n1, qcount):
@@ -33,6 +87,7 @@ def test_ioworker_output_io_per_latency(nvme0n1, nvme0):
 
 # ioworker data
 
+pynvme iops test 1
 ```
 sudo python3 -B -m pytest driver_test.py::test_ioworker_iops_multiple_queue --pciaddr=01:00.0 -s -x -v -r Efsx
 ============================= test session starts ==============================
@@ -69,6 +124,7 @@ PASSED
 ========================== 3 passed in 35.93 seconds ===========================
 ```
 
+pynvme iops test 2
 ```
 sudo python3 -B -m pytest driver_test.py::test_ioworker_iops_multiple_queue --pciaddr=01:00.0 -s -x -v -r Efsx
 ============================= test session starts ==============================
@@ -105,6 +161,7 @@ PASSED
 ========================== 3 passed in 35.93 seconds ===========================
 ```
 
+pynvme iops test 3
 ```
 sudo python3 -B -m pytest driver_test.py::test_ioworker_iops_multiple_queue --pciaddr=01:00.0 -s -x -v -r Efsx
 ============================= test session starts ==============================
@@ -141,6 +198,7 @@ PASSED
 ========================== 3 passed in 36.04 seconds ===========================
 ```
 
+pynvme latency test 1
 ```
 sudo python3 -B -m pytest driver_test.py::test_ioworker_output_io_per_latency --pciaddr=01:00.0 -s -x -v -r Efsx
 ============================= test session starts ==============================
@@ -154,14 +212,13 @@ driver_test.py::test_ioworker_output_io_per_latency
 -------------------------------- live log setup --------------------------------
 [2019-06-16 10:11:23.088] INFO pciaddr(19): running tests on DUT 01:00.0
 -------------------------------- live log call ---------------------------------
-[2019-06-16 10:11:23.673] INFO test_ioworker_output_io_per_latency(1102): {1: None, 5: None, 10: None, 20: None, 30: None, 40: None, 50: None, 60: None, 70: None, 80: None, 90: None, 95: None, 99: None, 99.5: None, 99.9: None, 99.95: None, 99.99: None}
 [2019-06-16 10:11:35.202] INFO test_ioworker_output_io_per_latency(1107): {1: 171, 5: 172, 10: 173, 20: 174, 30: 174, 40: 174, 50: 175, 60: 177, 70: 183, 80: 184, 90: 185, 95: 186, 99: 190, 99.5: 196, 99.9: 246, 99.95: 282, 99.99: 630}
-[2019-06-16 10:11:35.202] INFO test_ioworker_output_io_per_latency(1108): {'io_count_read': 3582615, 'io_count_write': 0, 'mseconds': 10000, 'latency_max_us': 773, 'error': 0, 'latency_average_us': 178, 'latency_distribution_grouped_unit_us': 2, 'latency_distribution_grouped': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 399, 400, 72, 85, 142, 69, 65, 94, 116, 165, 148, 183, 164, 211, 146, 167, 191, 209, 201, 185, 292, 454, 1152, 3131, 6202, 9106, 62991, 627442, 1152387, 286798, 61241, 111841, 411070, 643256, 141509, 20480, 13324, 5373, 2680, 3118, 3395]}
 PASSED
 ------------------------------ live log teardown -------------------------------
 [2019-06-16 10:11:35.204] INFO script(33): test duration: 11.531 sec
 ```
 
+pynvme latency test 2
 ```
 sudo python3 -B -m pytest driver_test.py::test_ioworker_output_io_per_latency --pciaddr=01:00.0 -s -x -v -r Efsx
 ============================= test session starts ==============================
@@ -175,9 +232,7 @@ driver_test.py::test_ioworker_output_io_per_latency
 -------------------------------- live log setup --------------------------------
 [2019-06-16 10:12:56.626] INFO pciaddr(19): running tests on DUT 01:00.0
 -------------------------------- live log call ---------------------------------
-[2019-06-16 10:12:57.212] INFO test_ioworker_output_io_per_latency(1102): {1: None, 5: None, 10: None, 20: None, 30: None, 40: None, 50: None, 60: None, 70: None, 80: None, 90: None, 95: None, 99: None, 99.5: None, 99.9: None, 99.95: None, 99.99: None}
 [2019-06-16 10:13:08.753] INFO test_ioworker_output_io_per_latency(1107): {1: 171, 5: 172, 10: 173, 20: 173, 30: 174, 40: 174, 50: 175, 60: 177, 70: 182, 80: 184, 90: 184, 95: 185, 99: 189, 99.5: 194, 99.9: 229, 99.95: 280, 99.99: 628}
-[2019-06-16 10:13:08.754] INFO test_ioworker_output_io_per_latency(1108): {'io_count_read': 3589065, 'io_count_write': 0, 'mseconds': 10000, 'latency_max_us': 943, 'error': 0, 'latency_average_us': 177, 'latency_distribution_grouped_unit_us': 2, 'latency_distribution_grouped': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 119, 94, 165, 71, 60, 50, 78, 80, 215, 459, 608, 138, 133, 137, 178, 287, 280, 393, 510, 479, 465, 634, 1306, 2556, 4474, 7645, 75163, 760294, 1091208, 232173, 55609, 124380, 496058, 595365, 93012, 13203, 8246, 3677, 2185, 2873, 2660]}
 PASSED
 ------------------------------ live log teardown -------------------------------
 [2019-06-16 10:13:08.755] INFO script(33): test duration: 11.543 sec
@@ -186,6 +241,7 @@ PASSED
 ========================== 1 passed in 12.37 seconds ===========================
 ```
 
+pynvme latency test 3
 ```
 sudo python3 -B -m pytest driver_test.py::test_ioworker_output_io_per_latency --pciaddr=01:00.0 -s -x -v -r Efsx
 ============================= test session starts ==============================
@@ -199,9 +255,7 @@ driver_test.py::test_ioworker_output_io_per_latency
 -------------------------------- live log setup --------------------------------
 [2019-06-16 10:13:52.486] INFO pciaddr(19): running tests on DUT 01:00.0
 -------------------------------- live log call ---------------------------------
-[2019-06-16 10:13:53.069] INFO test_ioworker_output_io_per_latency(1102): {1: None, 5: None, 10: None, 20: None, 30: None, 40: None, 50: None, 60: None, 70: None, 80: None, 90: None, 95: None, 99: None, 99.5: None, 99.9: None, 99.95: None, 99.99: None}
 [2019-06-16 10:14:04.624] INFO test_ioworker_output_io_per_latency(1107): {1: 169, 5: 172, 10: 172, 20: 173, 30: 174, 40: 174, 50: 175, 60: 178, 70: 182, 80: 184, 90: 185, 95: 186, 99: 195, 99.5: 201, 99.9: 235, 99.95: 309, 99.99: 626}
-[2019-06-16 10:14:04.624] INFO test_ioworker_output_io_per_latency(1108): {'io_count_read': 3585466, 'io_count_write': 0, 'mseconds': 10000, 'latency_max_us': 660, 'error': 0, 'latency_average_us': 177, 'latency_distribution_grouped_unit_us': 2, 'latency_distribution_grouped': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 103, 4, 20, 66, 104, 60, 17, 25, 53, 249, 444, 485, 497, 454, 562, 695, 647, 1041, 1173, 1624, 1541, 2083, 2925, 5249, 9123, 14598, 85304, 734858, 1033914, 232780, 74523, 141778, 481820, 564987, 101452, 25504, 17289, 8527, 5669, 5802, 6130]}
 PASSED
 ------------------------------ live log teardown -------------------------------
 [2019-06-16 10:14:04.626] INFO script(33): test duration: 11.557 sec
@@ -209,7 +263,6 @@ PASSED
 
 ========================== 1 passed in 12.38 seconds ===========================
 ```
-
 
 # FIO scripts
 
@@ -232,6 +285,7 @@ runtime=10
 
 # FIO data
 
+fio queue count 1, test 1
 ```
 [cranechu@DESKTOP-8JSHTGC pynvme]$ sudo fio read.fio 
 read-nvme-1: (g=0): rw=read, bs=(R) 4096B-4096B, (W) 4096B-4096B, (T) 4096B-4096B, ioengine=libaio, iodepth=64
@@ -268,6 +322,7 @@ Disk stats (read/write):
   nvme0n1: ios=1998859/0, merge=0/0, ticks=27747/0, in_queue=27643, util=96.18%
 ```
 
+fio queue count 1, test 2
 ```
 read-nvme-1: (g=0): rw=read, bs=(R) 4096B-4096B, (W) 4096B-4096B, (T) 4096B-4096B, ioengine=libaio, iodepth=64
 fio-3.1
@@ -303,6 +358,7 @@ Disk stats (read/write):
   nvme0n1: ios=2108809/0, merge=0/0, ticks=29446/0, in_queue=29349, util=98.36%
 ```
 
+fio queue count 1, test 3
 ```
 read-nvme-1: (g=0): rw=read, bs=(R) 4096B-4096B, (W) 4096B-4096B, (T) 4096B-4096B, ioengine=libaio, iodepth=64
 fio-3.1
@@ -338,6 +394,7 @@ Disk stats (read/write):
   nvme0n1: ios=2110186/0, merge=0/0, ticks=29322/0, in_queue=29250, util=98.08%
 ```
 
+fio queue count 2, test 1
 ```
 read-nvme-1: (g=0): rw=read, bs=(R) 4096B-4096B, (W) 4096B-4096B, (T) 4096B-4096B, ioengine=libaio, iodepth=64
 ...
@@ -394,6 +451,7 @@ Disk stats (read/write):
   nvme0n1: ios=3324213/0, merge=0/0, ticks=940924/0, in_queue=943609, util=99.81%
 ```
 
+fio queue count 2, test 2
 ```
 read-nvme-1: (g=0): rw=read, bs=(R) 4096B-4096B, (W) 4096B-4096B, (T) 4096B-4096B, ioengine=libaio, iodepth=64
 ...
@@ -450,6 +508,7 @@ Disk stats (read/write):
   nvme0n1: ios=3190719/0, merge=0/0, ticks=708151/0, in_queue=712203, util=100.00%
 ```
 
+fio queue count 2, test 3
 ```
 read-nvme-1: (g=0): rw=read, bs=(R) 4096B-4096B, (W) 4096B-4096B, (T) 4096B-4096B, ioengine=libaio, iodepth=64
 ...
@@ -508,6 +567,7 @@ Disk stats (read/write):
   nvme0n1: ios=2476596/0, merge=0/0, ticks=131251/0, in_queue=131773, util=99.98%
 ```
 
+fio queue count 4, test 1
 ```
 read-nvme-1: (g=0): rw=read, bs=(R) 4096B-4096B, (W) 4096B-4096B, (T) 4096B-4096B, ioengine=libaio, iodepth=64
 ...
@@ -610,6 +670,7 @@ Disk stats (read/write):
   nvme0n1: ios=3531969/0, merge=0/0, ticks=2355539/0, in_queue=2370106, util=99.57%
 ```
 
+fio queue count 4, test 2
 ```
 read-nvme-1: (g=0): rw=read, bs=(R) 4096B-4096B, (W) 4096B-4096B, (T) 4096B-4096B, ioengine=libaio, iodepth=64
 ...
@@ -712,6 +773,7 @@ Disk stats (read/write):
   nvme0n1: ios=3397403/0, merge=0/0, ticks=1928031/0, in_queue=1944493, util=100.00%
 ```
 
+fio queue count 4, test 3
 ```
 read-nvme-1: (g=0): rw=read, bs=(R) 4096B-4096B, (W) 4096B-4096B, (T) 4096B-4096B, ioengine=libaio, iodepth=64
 ...
