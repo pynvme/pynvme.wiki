@@ -30,9 +30,9 @@ pynvme (unit: K IOPS)
 
 | Q count | 1 | 2 | 4 |  
 |---------|---|---|---|
-|test 1   |358|358|358|
-|test 2   |359|358|356|
-|test 3   |359|359|359|
+|test 1   |358|359|359|
+|test 2   |358|358|359|
+|test 3   |358|356|359|
 
 We can find that pynvme has higher performance than fio, as well as better consistency. In this test, pynvme can full fill DUT's bandwidth with single queue (or core). 
 
