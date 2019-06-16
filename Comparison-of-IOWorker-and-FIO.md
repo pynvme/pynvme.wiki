@@ -1,4 +1,4 @@
-In pynvme, we use IOWorker for performance test. Pynvme is based on SPDK, which eliminates the cost of interrupt and system call, so pynvme IOWorker has little overhead in host side. In the page, we compare test results of ioworker and fio. 
+In pynvme, we use IOWorker for performance test. Pynvme is based on SPDK, which eliminates the overhead of interrupt and system call, so pynvme has little cost in host side. In this page, we compare test results of ioworker and fio. 
 
 # Environment
 - OS: CentOS 7
@@ -9,8 +9,8 @@ In pynvme, we use IOWorker for performance test. Pynvme is based on SPDK, which 
 2. run fio: 4K sequential read, 64QD, Queue count is 1, 2, and 4 respectively, for 10 seconds
 3. run pynvme ioworker: 4K sequential read, 64QD, Queue count is 1, 2, and 4 respectively, for 10 seconds
 4. repeated each test for 3 times
-4. collect IOPS data
-5. collect latency distribution data, queue count = 1
+5. collect IOPS data
+6. collect latency distribution data, queue count = 1
 
 We did format the drive before test, so read not touch down to NAND. It gave us the best performance and heaviest loading to host software (e.g. ioworker and fio). 
 
@@ -18,15 +18,7 @@ We did format the drive before test, so read not touch down to NAND. It gave us 
 
 ## IOPS
 
-pynvme
-
-| Q count | 1 | 2 | 4 |  
-|---------|---|---|---|
-|test 1   |358|358|358|
-|test 2   |359|358|356|
-|test 3   |359|359|359|
-
-fio
+fio (unit: K IOPS)
 
 | Q count | 1 | 2 | 4 |  
 |---------|---|---|---|
@@ -34,19 +26,19 @@ fio
 |test 2   |211|319|340|
 |test 3   |211|248|354|
 
+pynvme (unit: K IOPS)
+
+| Q count | 1 | 2 | 4 |  
+|---------|---|---|---|
+|test 1   |358|358|358|
+|test 2   |359|358|356|
+|test 3   |359|359|359|
+
 We can find that pynvme has higher performance than fio, as well as better consistency. In this test, pynvme can full fill DUT's bandwidth with single queue (or core). 
 
 ## latency distribution
 
-pynvme
-
-|percentile|  1 | 10 | 50 | 90 | 99 |99.9|99.99|
-|----------|----|----|----|----|----|----|-----|
-|  1       |171 |173 |175 |185 |190 |246 |630  |
-|  2       |171 |173 |175 |184 |189 |229 |628  |
-|  3       |169 |172 |175 |185 |195 |235 |626  |
-
-fio
+fio (unit: us)
 
 |percentile|  1 | 10 | 50 | 90 | 99 |99.9|99.99|
 |----------|----|----|----|----|----|----|-----|
@@ -54,11 +46,18 @@ fio
 |  2       |273 |277 |289 |318 |420 |553 |1106 |
 |  3       |273 |277 |293 |318 |367 |644 |1467 |
 
-We can find that pynvme has shorter latency than fio. 
+pynvme (unit: us)
+
+|percentile|  1 | 10 | 50 | 90 | 99 |99.9|99.99|
+|----------|----|----|----|----|----|----|-----|
+|  1       |171 |173 |175 |185 |190 |246 |630  |
+|  2       |171 |173 |175 |184 |189 |229 |628  |
+|  3       |169 |172 |175 |185 |195 |235 |626  |
+
+We can find that pynvme has shorter latency than fio. It shows that pynvme has smaller overhead in IO path. 
+Fore more details, please refer to the scripts and data below. 
 
 # Scripts
-
-Fore more details, pleaser refer the scripts and data below. 
 
 Test scripts of pynvme:
 ```python
