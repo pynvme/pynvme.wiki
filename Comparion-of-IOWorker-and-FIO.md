@@ -34,7 +34,7 @@ fio
 |test 2   |211|319|340|
 |test 3   |211|248|354|
 
-We can find that pynvme has higher performance than fio, as well as better consistency. 
+We can find that pynvme has higher performance than fio, as well as better consistency. In this test, pynvme can full fill DUT's bandwidth with single queue (or core). 
 
 ## latency distribution
 
@@ -57,7 +57,9 @@ fio
 We can find that pynvme has shorter latency than fio. 
 
 # Scripts
+
 Fore more details, pleaser refer the scripts and data below. 
+
 Test scripts of pynvme:
 ```python
 @pytest.mark.parametrize("qcount", [1, 2, 4])
@@ -83,6 +85,25 @@ def test_ioworker_output_io_per_latency(nvme0n1, nvme0):
                          read_percentage=100, time=10,
                          output_percentile_latency=output_percentile_latency).start().close()
     logging.info(output_percentile_latency)
+```
+
+FIO scripts
+
+```
+[global]
+ioengine=libaio
+invalidate=1
+iodepth=64
+time_based
+direct=1
+filename=/dev/nvme0n1
+
+[read-nvme-1]
+stonewall
+bs=4K
+rw=read
+numjobs=8
+runtime=10
 ```
 
 # ioworker data
@@ -262,25 +283,6 @@ PASSED
 
 
 ========================== 1 passed in 12.38 seconds ===========================
-```
-
-# FIO scripts
-
-```
-[global]
-ioengine=libaio
-invalidate=1
-iodepth=64
-time_based
-direct=1
-filename=/dev/nvme0n1
-
-[read-nvme-1]
-stonewall
-bs=4K
-rw=read
-numjobs=8
-runtime=10
 ```
 
 # FIO data
