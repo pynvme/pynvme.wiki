@@ -19,7 +19,6 @@ We did format the drive before test, so read not touch down to NAND. It gave us 
 ## IOPS
 
 fio (unit: K IOPS)
-
 | Q count | 1 | 2 | 4 |  
 |---------|---|---|---|
 |test 1   |200|332|353|
@@ -27,7 +26,6 @@ fio (unit: K IOPS)
 |test 3   |211|248|354|
 
 pynvme (unit: K IOPS)
-
 | Q count | 1 | 2 | 4 |  
 |---------|---|---|---|
 |test 1   |358|359|359|
@@ -39,7 +37,6 @@ We can find that pynvme has higher performance than fio, as well as better consi
 ## latency distribution
 
 fio (unit: us)
-
 |percentile|  1 | 10 | 50 | 90 | 99 |99.9|99.99|
 |----------|----|----|----|----|----|----|-----|
 |  1       |289 |297 |314 |322 |355 |494 |693  |
@@ -47,7 +44,6 @@ fio (unit: us)
 |  3       |273 |277 |293 |318 |367 |644 |1467 |
 
 pynvme (unit: us)
-
 |percentile|  1 | 10 | 50 | 90 | 99 |99.9|99.99|
 |----------|----|----|----|----|----|----|-----|
 |  1       |171 |173 |175 |185 |190 |246 |630  |
