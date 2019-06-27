@@ -178,7 +178,8 @@ struct nvme_tracker {
 	uint64_t prp[NVME_MAX_PRP_LIST_ENTRIES];
 };
 ```
-NVMe完成队列包含了若干CQE。CQE包含了SPDK发送命令时提供的cid。SPDK分配了一个tracker对象的数组，cid是其下标。SPDK允许用户发送超过队列深度的请求个数，并且NVMe允许命令乱序完成。而且，tracker对象包含了PRP列表（是一种简单的映射内存数据的散列表）。所以tracker对象会比request对象大很多，并且tracker对象要在DMA内存中分配使得可以通过DMA传输这些PRP列表。这需要这种三级结构。
+
+NVMe完成队列包含了若干CQE，CQE包含了SPDK发送命令时提供的cid。SPDK分配了一个tracker对象的数组，通过cid索引。SPDK允许用户发送超过队列深度的request个数，并且NVMe允许命令乱序完成。而且，tracker对象包含了PRP列表（是一种简单的映射内存数据的散列表），所以tracker对象会比request对象大很多，并且tracker对象要在DMA内存中分配使得可以通过DMA传输这些PRP列表。这是为什么我们需要request-tracker-queue这个三级结构。
 
 检查命令完成时，SPDK将执行以下操作：
 ```c
