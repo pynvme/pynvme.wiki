@@ -1,5 +1,3 @@
-# 实战pynvme
-
 ![pynvme logo](./logo.jpg)
 
 [上一篇文章](introduction.md)我们介绍了pynvme的需求和设计，以及一些脚本示例。这位煎饼大侠到底能不能打，怎么打？且听本文分解。
