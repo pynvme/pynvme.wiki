@@ -1,0 +1,1 @@
+Knowledge share how to bringup pynvme in Mint Linux. 
