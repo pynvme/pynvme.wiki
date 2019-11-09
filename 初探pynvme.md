@@ -254,5 +254,5 @@ pytest可以参数化测试函数。这个例子中，我们开启不同数目�
 pynvme整合了Python、SPDK、VSCode等开源工具，提供一套高效的NVMe设备测试方案。
 ![GUI utility](./flyer_chs.png)
 
-下一篇文章，我们看一下[pynvme的实际运用](实战pynvme)。
+下面我们看一下[pynvme的实际运用](实战pynvme)。
 
