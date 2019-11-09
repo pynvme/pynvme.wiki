@@ -64,7 +64,8 @@ pynvme实现了众多NVMe SSD测试所需的功能，并通过Python提供一致
 
 ## 脚本示例
 
-pynvme的安装可以参考文档：https://pynvme.readthedocs.io/install.html。下面通过几个例子来展示如何基于pynvme开发NVMe设备的测试脚本。
+pynvme的安装可以参考文档：https://pynvme.readthedocs.io/install.html
+下面通过几个例子来展示如何基于pynvme开发NVMe设备的测试脚本。
 
 ### Hello world
 
