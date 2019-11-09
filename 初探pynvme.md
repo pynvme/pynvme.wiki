@@ -64,7 +64,7 @@ pynvme实现了众多NVMe SSD测试所需的功能，并通过Python提供一致
 
 ## 脚本示例
 
-pynvme的安装可以参考文档：https://github.com/cranechu/pynvme#install 。下面通过几个例子来展示如何基于pynvme开发NVMe设备的测试脚本。
+pynvme的安装可以参考文档：https://pynvme.readthedocs.io/install.html。下面通过几个例子来展示如何基于pynvme开发NVMe设备的测试脚本。
 
 ### Hello world
 
@@ -116,7 +116,7 @@ def test_hello_world(nvme0, nvme0n1:d.Namespace):
 ```
 命令结束后，检查读数据的buffer内容是不是如预期。
 
-我们可以在VSCode中编辑、调试这段脚本。关于VSCode的配置可以参考文档：https://github.com/cranechu/pynvme#vscode
+我们可以在VSCode中编辑、调试这段脚本。关于VSCode的配置可以参考文档：https://pynvme.readthedocs.io/vscode.html
 ![vscode调试界面](./vscode.png)
 
 或者在命令行环境中用如下命令执行这个测试函数：
@@ -248,5 +248,5 @@ pytest可以参数化测试函数。这个例子中，我们开启不同数目�
 
 更多pynvme的脚本示例，可以参考driver_test.py，以及scripts目录下面的脚本文件。也欢迎您将您的脚本贡献到scripts目录下。
 
-下一篇文章，我们看一下[pynvme的实际运用](pynvme-in-action.md)。
+下一篇文章，我们看一下[pynvme的实际运用](实战pynvme.md)。
 
