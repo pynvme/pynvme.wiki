@@ -249,5 +249,5 @@ pytest可以参数化测试函数。这个例子中，我们开启不同数目�
 
 更多pynvme的脚本示例，可以参考driver_test.py，以及scripts目录下面的脚本文件。也欢迎您将您的脚本贡献到scripts目录下。
 
-下一篇文章，我们看一下[pynvme的实际运用](实战pynvme.md)。
+下一篇文章，我们看一下[pynvme的实际运用](实战pynvme)。
 
