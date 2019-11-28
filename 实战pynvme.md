@@ -6,7 +6,7 @@
 
 pynvme在Linux上通过编译源代码安装，推荐使用Fedora 30。首先下载源代码：
 ```shell
-git clone https://github.com/cranechu/pynvme
+git clone https://github.com/pynvme/pynvme
 ```
 然后编译：
 ```shell
