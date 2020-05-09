@@ -38,14 +38,15 @@ git clone https://github.com/pynvme/pynvme
 cd pynvme
 ./install.sh
 ```
-最终能得到*nvme.so*二进制库文件。
+最终能得到**nvme.so**二进制库文件。
 
 安装完成之后，通过如下命令建立pynvme的运行时环境，并执行一个测试，以验证软件安装是否成功。
 ```shell
 make setup
 make test TESTS="driver_test.py::test_ioworker_iops_multiple_queue[1]"
 ```
-最终应该会出现如下输出：
+
+如果你能看到如下输出，那说明pynvme的环境已经配置好了。我们可以出发了！
 ```shell
 ============================= test session starts ==============================
 platform linux -- Python 3.8.2, pytest-5.4.1, py-1.8.1, pluggy-0.13.1 -- /usr/bin/python3
