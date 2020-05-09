@@ -1,7 +1,7 @@
 ![](https://github.com/cranechu/pynvme/wiki/logo.jpg)
 
 ## 21天pynvme之旅
-0. [准备出发](https://github.com/pynvme/pynvme/wiki/%E5%87%86%E5%A4%87%E5%87%BA%E5%8F%91)
+0. [准备出发](https://github.com/pynvme/pynvme/wiki)
 
 ### 基础的类接口
 1. Controller
