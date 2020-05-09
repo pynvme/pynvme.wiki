@@ -4,7 +4,7 @@
 0. [准备出发](https://github.com/pynvme/pynvme/wiki)
 
 ### 基础的类接口
-1. Controller
+1. [Controller](https://github.com/pynvme/pynvme/wiki/Controller)
 2. Buffer
 3. Qpair
 4. Namespace
