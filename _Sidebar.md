@@ -9,15 +9,23 @@
 3. Qpair
 4. Namespace
 5. Subsystem
-6. ioworker基础
-7. ioworker进阶
+6. Pcie
+7. ioworker
 
 ### 测试脚本实例
 8. 通过Quarch实现异步掉电测试
 2. trim测试
+3. 性能测试
+4. JEDEC endurance client/enterprise
+5. psd
+6. 数据一致性
+7. 多线程，异步操作
 
 ### 高级特性
-15. 更次更多命令类型的ioworker
+15. 更多命令类型的ioworker
 2. IO的记录和回放
+3. 可完全定制的PCIe设备初始化过程
+4. AER的发送和回收
 3. 纯软件实现的异步掉电测试
 4. yet another dd
+5. 设定namespace的数据验证空间大小
