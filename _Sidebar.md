@@ -5,7 +5,7 @@
 
 ### 基础的类接口
 1. [Controller](https://github.com/pynvme/pynvme/wiki/Controller)
-2. Buffer
+2. [Buffer](https://github.com/pynvme/pynvme/wiki/Buffer)
 3. Qpair
 4. Namespace
 5. Subsystem
