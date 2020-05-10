@@ -1,25 +1,36 @@
 我们在上一个例子中见过Buffer类，我们现在来进一步了解这个类。
 
 ```python
-def test_buffer():
-    buf = d.Buffer(512, 'ascii table')
-    logging.info("physical address of buffer: 0x%lx" % buf.phys_addr)
+def test_buffer():  #L1
+    buf = d.Buffer(512, 'ascii table')  #L2
+    logging.info("physical address of buffer: 0x%lx" % buf.phys_addr)  #L3
     
     for i in range(512):
-        buf[i] = i%256
-    print(buf.dump(128))
+        buf[i] = i%256  #L6
+    print(buf.dump(128))  #L7
     
-    buf = d.Buffer(32, 'all 1', pvalue=1, ptype=0)
+    buf = d.Buffer(32, 'all 1', pvalue=1, ptype=0)  #L9
     print(buf.dump())
     
-    buf = d.Buffer(32, 'fixed', pvalue=0x12345678, ptype=32)
+    buf = d.Buffer(32, 'fixed', pvalue=0x12345678, ptype=32)  #L12
     print(buf.dump())
     
-    buf = d.Buffer(32, 'random', pvalue=100, ptype=0xbeef)
+    buf = d.Buffer(32, 'random', pvalue=100, ptype=0xbeef)  #L15
     print(buf.dump())
-    buf = d.Buffer(32, 'random', pvalue=100, ptype=0xbeef)
+    buf = d.Buffer(32, 'random', pvalue=100, ptype=0xbeef)  #L17
     print(buf.dump())
 ```
+* L1. 依然定义一个pytest测试函数。我们后面会省略import部分。
+* L2. 建立一个大小为512字节的Buffer对象，并给一个名字“ascii table"。
+* L3. Buffer具有一个固定的物理地址，不会被OS换出。
+* L6. 逐个字节填充Buffer对象。
+* L7. 打印Buffer的前面128字节。
+* L9. 创建一个32字节的Buffer对象，每个bit都是1。
+* L12. 创建一个32字节的Buffer对象，每个dword是0x12345678。
+* L15. 创建一个32字节的Buffer对象，填入随机数。
+* L17. 创建另一个一个32字节的Buffer对象，填入随机数。
+
+运行测试，可以看到Buffer的具体数据如下。由此，我们可以构造任意数据写入SSD。但是需要注意的是，pynvme自带LBA检查和数据检查的功能，所以pynvme驱动会在写任意LBA时，都会把LBA的地址都覆盖掉Buffer的前8字节。另外，为了保证每一笔写入数据都不一样，pynvme驱动会用一个唯一的token覆盖LBA数据的最后8字节。在读数据的时候，pynvme驱动会检查这些数据的正确性。
 
 ```shell
 laptop:~/pynvme▶ sudo python3 -m pytest scripts/test_examples.py::test_buffer --pciaddr=3d:00.0 -s
