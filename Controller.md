@@ -1,95 +1,77 @@
-## 脚本1
-
-我们先来看一下Controller类。这个类提供了NVMe协议中第3章和第5章的内容，分别是对BAR空间中NVMe寄存器的访问，以及Admin命令的发送和回收。我们先来看第一个例子，获取Controller identify data里面的Serial Number (SN)。
+我们先来看一下Controller类。这个类提供了NVMe协议中第3章和第5章的内容，分别是对BAR空间中NVMe寄存器的访问，以及Admin命令的发送和回收。在这里例子里面，我们测试了Sanitize操作。
 
 ```python
-import nvme as d
-
-if __name__ == '__main__':
-    nvme0 = d.Controller(b'3d:00.0')
-    id_buf = d.Buffer(4096, 'identify buffer')
-    nvme0.identify(id_buf, 0, 1).waitdone()
-    print("model number: %s" % id_buf[24:63])
-    del id_buf
-    del nvme0
-```
-
-运行这个python脚本，得到如下输出：
-```shell
-laptop:~/pynvme▶ sudo python3 example.py
-[2020-05-09 22:05:24.051523] INFO driver.c(633) probe_cb: Attaching to NVMe Controller at 0000:3d:00.0
-[2020-05-09 22:05:24.051816] INFO intr_mgt.c(174) msix_intc_init: vector_num 19
-model number: b'CAZ-82512-Q11 NVMe LITEON 512GB        '
-```
-
-## 脚本2
-
-上面这个脚本看起来已经很简单了，但pynvme提供了更进一步的简化。来看完成同样功能的第二个脚本：
-```python
-import pytest
+import time
+import pytest  #a
 import logging
 
-import nvme as d
+import nvme as d  #b
 
-def test_get_model_number(nvme0):
-    logging.info("model number: %s" % nvme0.id_data(63, 24, str))
+
+def test_sanitize_operations_basic(nvme0, nvme0n1):  #c
+    if nvme0.id_data(331, 328) == 0:  #d
+        pytest.skip("sanitize operation is not supported")  #e
+
+    logging.info("supported sanitize operation: %d" % nvme0.id_data(331, 328))
+    nvme0.sanitize().waitdone()  # sanitize command is completed  #f
+
+    # check sanitize status in log page
+    buf = d.Buffer(4096)  #g
+    nvme0.getlogpage(0x81, buf, 20).waitdone()  #h
+    while buf.data(3, 2) & 0x7 != 1:  # i
+        time.sleep(1)
+        nvme0.getlogpage(0x81, buf, 20).waitdone()  #j
+        progress = buf.data(1, 0)*100//0xffff
+        logging.info("%d%%" % progress)
 ```
 
-运行这个测试文件，得到如下log：
+a. 引入python模块：time, pytest, logging。我们尽可能使用Python社区现成的成熟的模块库。其中引入pytest模块，在运行pytest时，pytest会把这个Python文件作为一个测试文件，执行里面所有的测试项目。
+b. 引入pynvme模块。
+c. 定义一个标准的Python函数。函数名以test_开头，这样pytest在运行时，会把这个函数作为一个测试项目。pytest会把函数的参数作为一个fixture，实现测试对象的初始化和释放。这里我们声明名字nvme0，pytest在conftest.py文件里面会找到并执行对应fixture的定义。fixture替代了传统测试框架的初始化和结束的过程，并且更加灵活。具体可以参考pytest文档：https://docs.pytest.org/en/latest/fixture.html。
+d. 检查controller identify data的字段328-331字节，看是否支持sanitize操作。
+e. 如果不支持，跳过这个测试项目。
+f. 发起sanitize操作。发出的sanitize命令会立刻返回，但sanitize操作是后台操作，需要通过logpage检查状态。
+g. 创建一个大小为4096字节的Buffer对象buf。Buffer的内存是物料连续的，所以可以作为NVMe DMA操作的内存空间。
+h. 发送getlogpage admin命令获取Sanitize Status，logpage的数据填入对象buf，等待命令结束。
+i. 检查sanitize status，如果没有结束则进入循环
+j. 获取Sanitize Status的logpage数据，提取字段Sanitize Progress，并打印到log。
+
+我们的测试脚本通过pytest来运行，并指定测试文件和测试函数的名字，在pciaddr参数中提供待测设备的BDF地址。具体命令行和输出如下。
 ```shell
-laptop:~/pynvme▶ sudo python3 -m pytest example.py --pciaddr=3d:00.0
+laptop:~/pynvme▶ sudo python3 -m pytest scripts/sanitize_test.py::test_sanitize_operations_basic --pciaddr=3d:00.0 -s
 ================================= test session starts =================================
 platform linux -- Python 3.8.2, pytest-5.4.1, py-1.8.1, pluggy-0.13.1
 rootdir: /home/cranechu/pynvme, inifile: pytest.ini
 plugins: cov-2.8.1
 collected 1 item                                                                      
 
-example.py::test_get_model_number 
+scripts/sanitize_test.py::test_sanitize_operations_basic 
 ----------------------------------- live log setup ------------------------------------
-[2020-05-09 22:10:23.571] INFO pciaddr(55): running tests on DUT 3d:00.0
-[2020-05-09 22:10:23.588] INFO script(68): setup random seed: 0xacbfcdd3
+[2020-05-10 16:03:21.050] INFO pciaddr(55): running tests on DUT 3d:00.0
+[2020-05-10 16:03:21.059660] INFO driver.c(633) probe_cb: Attaching to NVMe Controller at 0000:3d:00.0
+[2020-05-10 16:03:21.060091] INFO intr_mgt.c(174) msix_intc_init: vector_num 19
+[2020-05-10 16:03:21.076] INFO script(68): setup random seed: 0xa9f24d0c
+[2020-05-10 16:03:21.802312] NOTICE driver.c(1049) ns_table_init: memory is not large enough to keep CRC32 table.
+[2020-05-10 16:03:21.802351] NOTICE driver.c(1050) ns_table_init: Data verification is disabled!
 ------------------------------------ live log call ------------------------------------
-[2020-05-09 22:10:23.589] INFO test_get_model_number(7): model number: CAZ-82512-Q11 NVMe LITEON 512GB
-PASSED                                                                          [100%]
----------------------------------- live log teardown ----------------------------------
-[2020-05-09 22:10:23.590] INFO script(70): test duration: 0.002 sec
-
-
-================================== 1 passed in 0.04s ==================================
-```
-
-## 脚本3
-
-这个脚本我们尝试发送format命令。
-
-```python
-def test_format_namespace(nvme0, nvme0n1):
-    orig_timeout = nvme0.timeout
-    nvme0.timeout = 100000   #100 seconds
-    nvme0.format(lbaf=0, ses=1, nsid=1).waitdone()
-    nvme0.timeout = orig_timeout
-```
-
-```shell
-laptop:~/pynvme▶ sudo python3 -m pytest example.py::test_format_namespace --pciaddr=3d:00.0 -s
-================================= test session starts =================================
-platform linux -- Python 3.8.2, pytest-5.4.1, py-1.8.1, pluggy-0.13.1
-rootdir: /home/cranechu/pynvme, inifile: pytest.ini
-plugins: cov-2.8.1
-collected 1 item                                                                      
-
-example.py::test_format_namespace 
------------------------------------ live log setup ------------------------------------
-[2020-05-09 22:27:22.147] INFO pciaddr(55): running tests on DUT 3d:00.0
-[2020-05-09 22:27:22.152657] INFO driver.c(633) probe_cb: Attaching to NVMe Controller at 0000:3d:00.0
-[2020-05-09 22:27:22.152990] INFO intr_mgt.c(174) msix_intc_init: vector_num 19
-[2020-05-09 22:27:22.164] INFO script(68): setup random seed: 0xe9760a66
-[2020-05-09 22:27:22.836307] NOTICE driver.c(1049) ns_table_init: memory is not large enough to keep CRC32 table.
-[2020-05-09 22:27:22.836351] NOTICE driver.c(1050) ns_table_init: Data verification is disabled!
+[2020-05-10 16:03:21.803] INFO test_sanitize_operations_basic(12): supported sanitize operation: 2
+[2020-05-10 16:03:22.812] INFO test_sanitize_operations_basic(22): 1%
+[2020-05-10 16:03:23.814] INFO test_sanitize_operations_basic(22): 3%
+[2020-05-10 16:03:24.816] INFO test_sanitize_operations_basic(22): 5%
+[2020-05-10 16:03:25.818] INFO test_sanitize_operations_basic(22): 7%
+[2020-05-10 16:03:26.819] INFO test_sanitize_operations_basic(22): 9%
+[2020-05-10 16:03:27.820] WARNING test_sanitize_operations_basic(20): AER triggered, dword0: 0x810106
+[2020-05-10 16:03:27.821] INFO test_sanitize_operations_basic(22): 100%
 PASSED
 ---------------------------------- live log teardown ----------------------------------
-[2020-05-09 22:27:31.098] INFO script(70): test duration: 8.934 sec
-================================== 1 passed in 8.97s ==================================
-```
+[2020-05-10 16:03:27.822] INFO script(70): test duration: 6.747 sec
 
-[Controller API document](https://pynvme.readthedocs.io/api.html#controller)
+
+================================== warnings summary ===================================
+scripts/sanitize_test.py::test_sanitize_operations_basic
+  /home/cranechu/pynvme/scripts/sanitize_test.py:20: UserWarning: AER notification is triggered
+    nvme0.getlogpage(0x81, buf, 20).waitdone()
+
+-- Docs: https://docs.pytest.org/en/latest/warnings.html
+============================ 1 passed, 1 warning in 6.81s =============================
+```
