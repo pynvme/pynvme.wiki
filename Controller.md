@@ -1,40 +1,42 @@
-我们先来看一下Controller类。这个类提供了NVMe协议中第3章和第5章的内容，分别是对BAR空间中NVMe寄存器的访问，以及Admin命令的发送和回收。在这里例子里面，我们测试了Sanitize操作。要获取更多Controller类的文档，请访问：https://pynvme.readthedocs.io/api.html#controller
+我们先来看一下Controller类。这个类提供了NVMe协议中第3章和第5章的内容，分别是对BAR空间中NVMe寄存器的访问，以及Admin命令的发送和回收。Controller类的完整文档在[这里 ](https://pynvme.readthedocs.io/api.html#controller)。
+
+在这个例子里面，我们测试了Sanitize操作。
 
 ```python
 import time
-import pytest  #a
+import pytest  #L2
 import logging
 
-import nvme as d  #b
+import nvme as d  #L5
 
 
-def test_sanitize_operations_basic(nvme0, nvme0n1):  #c
-    if nvme0.id_data(331, 328) == 0:  #d
-        pytest.skip("sanitize operation is not supported")  #e
+def test_sanitize_operations_basic(nvme0, nvme0n1):  #L8
+    if nvme0.id_data(331, 328) == 0:  #L9
+        pytest.skip("sanitize operation is not supported")  #L10
 
     logging.info("supported sanitize operation: %d" % nvme0.id_data(331, 328))
-    nvme0.sanitize().waitdone()  # sanitize command is completed  #f
+    nvme0.sanitize().waitdone()  #L13
 
     # check sanitize status in log page
-    buf = d.Buffer(4096)  #g
-    nvme0.getlogpage(0x81, buf, 20).waitdone()  #h
-    while buf.data(3, 2) & 0x7 != 1:  # i
+    buf = d.Buffer(4096)  #L16
+    nvme0.getlogpage(0x81, buf, 20).waitdone()  #L17
+    while buf.data(3, 2) & 0x7 != 1:  #L18
         time.sleep(1)
-        nvme0.getlogpage(0x81, buf, 20).waitdone()  #j
+        nvme0.getlogpage(0x81, buf, 20).waitdone()  #L20
         progress = buf.data(1, 0)*100//0xffff
         logging.info("%d%%" % progress)
 ```
 
-a. 引入python模块：time, pytest, logging。我们尽可能使用Python社区现成的成熟的模块库。其中引入pytest模块，在运行pytest时，pytest会把这个Python文件作为一个测试文件，执行里面所有的测试项目。
-b. 引入pynvme模块。
-c. 定义一个标准的Python函数。函数名以test_开头，这样pytest在运行时，会把这个函数作为一个测试项目。pytest会把函数的参数作为一个fixture，实现测试对象的初始化和释放。这里我们声明名字nvme0，pytest在conftest.py文件里面会找到并执行对应fixture的定义。fixture替代了传统测试框架的初始化和结束的过程，并且更加灵活。具体可以参考pytest文档：https://docs.pytest.org/en/latest/fixture.html。
-d. 检查controller identify data的字段328-331字节，看是否支持sanitize操作。
-e. 如果不支持，跳过这个测试项目。
-f. 发起sanitize操作。发出的sanitize命令会立刻返回，但sanitize操作是后台操作，需要通过logpage检查状态。
-g. 创建一个大小为4096字节的Buffer对象buf。Buffer的内存是物料连续的，所以可以作为NVMe DMA操作的内存空间。
-h. 发送getlogpage admin命令获取Sanitize Status，logpage的数据填入对象buf，等待命令结束。
-i. 检查sanitize status，如果没有结束则进入循环
-j. 获取Sanitize Status的logpage数据，提取字段Sanitize Progress，并打印到log。
+* L2. 引入python模块：time, pytest, logging。我们尽可能使用Python社区现成的成熟的模块库。其中引入pytest模块，在运行pytest时，pytest会把这个Python文件作为一个测试文件，执行里面所有的测试项目。
+* L5. 引入pynvme模块。
+* L8. 定义一个标准的Python函数。函数名以test_开头，这样pytest在运行时，会把这个函数作为一个测试项目。pytest会把函数的参数作为一个fixture，实现测试对象的初始化和释放。这里我们声明名字nvme0，pytest在conftest.py文件里面会找到并执行对应fixture的定义。fixture替代了传统测试框架的初始化和结束的过程，并且更加灵活。具体可以参考[pytest文档](https://docs.pytest.org/en/latest/fixture.html)。
+* L9. 检查controller identify data的字段328-331字节，看是否支持sanitize操作。
+* L10. 如果不支持，跳过这个测试项目。
+* L13. 发起sanitize操作。发出的sanitize命令会立刻返回，但sanitize操作是后台操作，需要通过logpage检查状态。
+* L16. 创建一个大小为4096字节的Buffer对象buf。Buffer的内存是物料连续的，所以可以作为NVMe DMA操作的内存空间。
+* L17. 发送getlogpage admin命令获取Sanitize Status，logpage的数据填入对象buf，等待命令结束。
+* L18. 检查sanitize status，如果没有结束则进入循环
+* L20. 获取Sanitize Status的logpage数据，提取字段Sanitize Progress，并打印到log。
 
 我们的测试脚本通过pytest来运行，并指定测试文件和测试函数的名字，在pciaddr参数中提供待测设备的BDF地址。具体命令行和输出如下。
 ```shell
