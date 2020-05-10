@@ -6,11 +6,11 @@
 ### 基础的类接口
 1. [Controller](https://github.com/pynvme/pynvme/wiki/Controller)
 2. [Buffer](https://github.com/pynvme/pynvme/wiki/Buffer)
-3. Qpair
-4. Namespace
-5. Subsystem
-6. Pcie
-7. ioworker
+3. [Qpair](https://github.com/pynvme/pynvme/wiki/Qpair)
+4. [Namespace](https://github.com/pynvme/pynvme/wiki/Namespace)
+5. [Subsystem](https://github.com/pynvme/pynvme/wiki/Subsytem)
+6. [Pcie](https://github.com/pynvme/pynvme/wiki/Pcie)
+7. [ioworker](https://github.com/pynvme/pynvme/wiki/ioworker)
 
 ### 测试脚本实例
 8. 通过Quarch实现异步掉电测试
