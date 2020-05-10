@@ -1,4 +1,4 @@
-我们先来看一下Controller类。这个类提供了NVMe协议中第3章和第5章的内容，分别是对BAR空间中NVMe寄存器的访问，以及Admin命令的发送和回收。在这里例子里面，我们测试了Sanitize操作。
+我们先来看一下Controller类。这个类提供了NVMe协议中第3章和第5章的内容，分别是对BAR空间中NVMe寄存器的访问，以及Admin命令的发送和回收。在这里例子里面，我们测试了Sanitize操作。要获取更多Controller类的文档，请访问：https://pynvme.readthedocs.io/api.html#controller
 
 ```python
 import time
