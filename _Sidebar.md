@@ -9,7 +9,7 @@
 3. [Qpair](https://github.com/pynvme/pynvme/wiki/Qpair)
 4. [Namespace](https://github.com/pynvme/pynvme/wiki/Namespace)
 5. [Subsystem和Pcie](https://github.com/pynvme/pynvme/wiki/Subsytem和Pcie)
-6. [ioworker输入参数](https://github.com/pynvme/pynvme/wiki/ioworker)
+6. [ioworker输入参数](https://github.com/pynvme/pynvme/wiki/ioworker输入参数)
 7. [ioworker输出参数](https://github.com/pynvme/pynvme/wiki/ioworker输出参数)
 
 ### 测试脚本实例
