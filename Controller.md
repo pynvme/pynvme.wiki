@@ -69,7 +69,7 @@ PASSED                                                                          
 ================================== 1 passed in 6.40s ==================================
 ```
 
-请留意在运行pynvme之前，需要通过make setup来建立pynvme的运行时环境。
+请留意在运行pynvme测试之前，需要通过make setup来建立pynvme的运行时环境。重复执行多次make setup并不会有副作用。下面这个make setup最终在3d:00.0这个PCIe SSD设备上建立了pynvme/SPDK的运行时环境（内核切换到UIO驱动）。
 ```shell
 laptop:~/pynvme▶ make setup
 sudo rm -rf /run/dpdk
