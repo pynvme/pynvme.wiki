@@ -1,4 +1,4 @@
-我们在上一个例子中见过Buffer类，我们现在来进一步了解这个类。
+Buffer对象为NVMe命令提供可用于DMA操作的内存空间，pynvme的底层SPDK NVMe驱动会为Buffer产生PRP。我们在上一个例子中见过Buffer类，我们现在来进一步了解这个类。
 
 ```python
 def test_buffer_read_write(nvme0, nvme0n1):
