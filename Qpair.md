@@ -30,7 +30,8 @@ def test_create_qpairs(nvme0, nvme0n1, buf):  #L1
 * L16. 删除L2创建的qpair。
 * L17. 这是设备释放了一个qpair，ioworker可以正常工作。
 
-下面是该测试产生的log。可以看到第一次创建ioworker产生了一个Warning，因为没有qpair可用。
+Qpair的SQ/CQ是对称的。后续文章我们会给出非对称SQ/CQ的测试方法。下面是该测试产生的log。可以看到第一次创建ioworker产生了一个Warning，因为没有qpair可用。
+
 ```shell
 laptop:~/pynvme▶ sudo python3 -m pytest scripts/cookbook.py::test_create_qpairs --pciaddr=3d:00.0
 ================================= test session starts =================================
