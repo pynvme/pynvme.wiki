@@ -68,3 +68,28 @@ PASSED                                                                          
 
 ================================== 1 passed in 6.40s ==================================
 ```
+
+请留意在运行pynvme之前，需要通过make setup来建立pynvme的运行时环境。
+```shell
+laptop:~/pynvme▶ make setup
+sudo rm -rf /run/dpdk
+sudo ./spdk/scripts/setup.sh cleanup
+Clean
+sudo ./spdk/scripts/setup.sh reset
+0000:3a:00.0 (14a4 5100): Already using the nvme driver
+0000:3d:00.0 (14a4 2f00): Already using the nvme driver
+sudo rm -f /var/tmp/spdk.sock*
+sudo rm -f /var/tmp/pynvme.sock*
+sudo rm -rf .pytest_cache
+sudo fuser -k 4420/tcp
+make: [Makefile:72: reset] Error 1 (ignored)
+sudo sh -c 'find . | grep -E "(__pycache__|\.pyc|\.pyo$)" | xargs rm -rf'
+xhost +local:		# enable GUI with root/sudo
+non-network local connections being added to access control list
+sudo chmod 777 /tmp
+sudo sh -c 'find . | grep -E "(__pycache__|\.pyc|\.pyo$)" | xargs rm -rf'
+sed -i 's/XXXX:BB:DD.F/0000:3a:00.0/g' .vscode/settings.json
+sudo HUGEMEM=4850 DRIVER_OVERRIDE=uio_pci_generic ./spdk/scripts/setup.sh  	# UIO is recommended
+0000:3a:00.0 (14a4 5100): Active mountpoints on /dev/nvme0n1, so not binding PCI dev
+0000:3d:00.0 (14a4 2f00): nvme -> uio_pci_generic
+```
