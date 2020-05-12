@@ -1,7 +1,7 @@
-Buffer对象为NVMe命令提供可用于DMA操作的内存空间，pynvme的底层SPDK NVMe驱动会为Buffer产生PRP。Buffer和下面要讲到的Qpair类提供了NVMe协议中第4章的相关内容的支持。我们在上一个例子中见到过Buffer类，我们现在来看更多例子。
+Buffer对象为NVMe命令提供可用于DMA操作的内存空间，pynvme底层的SPDK NVMe驱动会为Buffer生成PRP。Buffer和下面要讲到的Qpair类提供了对NVMe协议第4章相关内容的支持。我们在上一个例子中见到过Buffer类，我们现在来看更多例子。
 
 ```python
-def test_buffer_read_write(nvme0, nvme0n1):
+def test_buffer_read_write(nvme0, nvme0n1):  #L1
     buf = d.Buffer(512, 'ascii table')  #L2
     logging.info("physical address of buffer: 0x%lx" % buf.phys_addr)  #L3
     
@@ -21,16 +21,18 @@ def test_buffer_read_write(nvme0, nvme0n1):
 ```
 * L1. 依然定义一个pytest测试函数。我们后面会省略import部分。
 * L2. 建立一个大小为512字节的Buffer对象，并给一个名字“ascii table"。
-* L3. Buffer具有一个固定的物理地址，不会被OS换出。
+* L3. Buffer具有固定的物理地址，不会被OS换出。
 * L6. 逐个字节填充Buffer对象。
 * L7. 打印Buffer的前面128字节。
 * L9. 创建一个512字节随即数据的Buffer对象。
-* L11. 创建另一个512字节随即数据的Buffer对象，可以看到和上面不一样的随即数据。
+* L11. 创建另一个512字节随即数据的Buffer对象。从测试结果可以看到两份随即数据是完全不同的。
 * L14. 创建一个深度为10的IO队列。
-* L15. 发送一个写命令，将第二个随即数据Buffer写入LBA0。
-* L16. 发送一个读命令，将LBA0的数据读到Buffer中，并打印出来。
+* L15. 发送一个IO写命令，将L11定义的随即数据Buffer写入LBA0。
+* L16. 发送一个IO读命令，将LBA0的数据读到Buffer中，并打印出来。
 
-运行测试，可以看到Buffer的具体数据如下。由此，我们可以构造任意数据写入SSD。但是需要注意的是，pynvme自带LBA检查和数据检查的功能，所以pynvme驱动会在写任意LBA时，都会用64bit LBA地址覆盖Buffer的前8个字节。另外，为了保证每一笔写入数据都不一样，pynvme驱动会用一个唯一的单增的64bit token覆盖LBA数据的最后8字节。在读数据的时候，pynvme驱动会检查这些数据的正确性。
+运行测试，可以看到Buffer的具体数据如下。由此，我们可以构造任意数据写入SSD。但是需要注意的是，pynvme自带LBA地址和数据检查的功能，所以pynvme驱动在写数据时，用64bit LBA地址覆盖Buffer的前8个字节。另外，为了保证每一笔写入数据都不一样，pynvme会用一个单增的64bit token覆盖LBA数据的最后8字节。在读数据的时候，pynvme会检查这些数据的正确性。
+
+在这个例子中，我们在最后的输出中能看到LBA0开头的8字节填入LBA地址0，结尾的8字节被填入token值1。token是从1开始单调递增的64bit整数，用来保证每个写入的LBA都有不同的数据，用来暴露出某些数据版本错误的问题。
 
 ```shell
 laptop:~/pynvme▶ sudo python3 -m pytest scripts/cookbook.py::test_buffer_read_write --pciaddr=3d:00.0 -s
