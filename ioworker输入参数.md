@@ -24,7 +24,7 @@ def test_ioworker_iops_multiple_queue(nvme0n1, qcount):
 ```
 * L1. 利用pytest参数化的特性，这个测试函数会被执行4次，每次qcount参数从附带的List中获取。
 * L5. 在一次测试中，重复创建qcount个ioworker，每个ioworker都是一个独立的进程，并独占一个qpair。
-* L6. 每个ioworker都有很多参数可以设置，具体可以参考pynvme在线文档。这里定义每个IO的大小为8个LBA（和空间相关的参数都以LBA为单位）。
+* L6. 每个ioworker都有很多参数可以设置，具体可以参考pynvme在线文档。这里定义每个IO的大小为8个LBA（和空间相关的参数都以LBA为单位）。另外，每个ioworker都是运行在某个Namespace上的，脚本可以同时启动工作在不同Namespace上面的多个ioworker。
 * L7. 每个IO对齐在8个LBA的位置上。
 * L9. 将IO限定之LBA[0, 256*1024*8)之间，也就是前面1GB字节的空间。
 * L10. 顺序IO。
