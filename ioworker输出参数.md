@@ -1,4 +1,4 @@
-昨天我们看了一个ioworker的例子，里面包含了许多输入参数的配置。ioworker还有一些参数是用来输出数据的。这个脚本里面，我们用output_io_per_second这个参数获取ioworker整个运行时间内每秒发送的IO数目。
+昨天我们看了一个ioworker的例子，里面包含了许多输入参数的配置。ioworker还有一些参数是用来获取输出数据的。这个脚本里面，我们用output_io_per_second这个参数获取ioworker整个运行时间内每秒发送的IO数目。
 
 ```python
 @pytest.mark.parametrize("iops", [100, 10*1000, 1000*1000])  #L1
