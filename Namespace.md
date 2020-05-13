@@ -1,4 +1,4 @@
-发送一个IO命令，需要Buffer，Qpair，Namespace。我们已经看过前面两个类，现在轮到Namespace了。通过Namepsace类，脚本可以向某个Namespace发出IO命令，当然也可以同时向多个Namespace发送任意IO命令。Namespace类主要提供对NVMe协议里面第6章内容的支持。这里是一个例子。
+发送一个IO命令需要Buffer、Qpair和Namespace类。我们已经看过前面两个类，现在轮到Namespace了。通过Namepsace类，脚本可以向某个Namespace发出IO命令，当然也可以同时向多个Namespace发送任意IO命令。Namespace类主要提供对NVMe协议里面第6章内容的支持。这里是一个例子。
 
 ```python
 def test_namespace_multiple(buf):  #L1
