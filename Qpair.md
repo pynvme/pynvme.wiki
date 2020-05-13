@@ -22,15 +22,15 @@ def test_create_qpairs(nvme0, nvme0n1, buf):  #L1
 * L1. 创建一个测试函数，声明Controller和Namespace。同时获取一个Buffer对象，默认大小为4K。
 * L2. 建立Qpair对象，pynvme支持的最大深度是1024。
 * L3. 发出IO命令read，操作在nvme0n1这个Namespace上，并通过刚才创建的qpair对象发送。
-* L4. 等待qpair上面的返回一条命令。
+* L4. 等待qpair上面的命令回收。
 * L5. 也可以用这种写法来完成IO命令的发送和回收。
 * L8. 待测设备支持16个IO queue，所以我们可以再创建15个qpair。加上L2创建的qpair，一共创建了16个qpair。
-* L12. 尝试再多创建一个qpair，期望会产生异常。L11行是pytest中捕获异常的方法。
-* L14. 创建一个ioworker。ioworker会执行创建并独占一个qpair。此时设备没有更多qpair可用，因此这里创建ioworker也会失败。
+* L12. 尝试再多创建一个qpair，期望会产生异常。第11行是pytest中捕获异常的方法。
+* L14. 创建一个ioworker。ioworker会创建并独占一个qpair。此时设备没有更多qpair可用，因此这里创建ioworker也会失败。
 * L16. 删除L2创建的qpair。
-* L17. 这是设备释放了一个qpair，ioworker可以正常工作。
+* L17. 这时设备释放了一个qpair，ioworker可以被正常创建了。
 
-Qpair的SQ/CQ是对称的。后续文章我们会给出非对称SQ/CQ的测试方法。下面是该测试产生的log。可以看到第一次创建ioworker产生了一个Warning，因为没有qpair可用。
+下面是该测试产生的log，可以看到L14处创建的ioworker产生了一个Warning（pytest可以捕获Warning，但我们这里特意没有这么做）。这个脚本里面需要注意的是，我们用一个List来保持所有创建的Qpair，避免被Python自动释放。Qpair的SQ/CQ是对称的。后续文章我们会给出非对称SQ/CQ的测试方法。
 
 ```shell
 laptop:~/pynvme▶ sudo python3 -m pytest scripts/cookbook.py::test_create_qpairs --pciaddr=3d:00.0
