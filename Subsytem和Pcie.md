@@ -1,4 +1,4 @@
-pynvme通过Subsystem和Pcie类，提供power和reset方面的操作。Pcie类也可以读写PCIe设备的配置空间。
+pynvme通过Subsystem和Pcie类，提供power和reset操作。Pcie类也可以读写PCIe设备的配置空间。
 
 ```python
 def test_power_and_reset(nvme0, nvme0n1, subsystem, pcie):
@@ -37,15 +37,15 @@ def test_power_and_reset(nvme0, nvme0n1, subsystem, pcie):
 * L8. 通过一个admin命令确认Controller在reset之后能正常工作。
 * L10. PCIe reset。通过hot reset实现。
 * L11. PCIe设备reset之后，需要重新reset controller。
-* L14. subsystem reset。通过NSSR寄存器实现。
+* L14. subsystem reset。通过写NSSR寄存器实现。
 * L15. subsystem reset之后，需要重新reset controller。
 * L18. 通过S3/RTC实现对NVMe盘的掉电和上电。
 * L19. power cycle之后，需要重新reset controller。
 * L24. 同时发起3个ioworker，对应3个进程。
-* L26. 在ioworker结束之前就强行异步掉电。掉电的时候，ioworker依然处于工作状态。
+* L26. 在ioworker结束之前异步掉电。掉电的时候，ioworker依然处于工作状态。
 * L28. 重新上电之后，确认controller能正常工作。
 
-执行这个测试，我们可以在最后的异步掉电过程中看到3次命令超时。这个是因为在掉电之后ioworker的退出过程中，删除SQ的时候，待测设备已无法处理删除SQ的命令，导致超时。pynvme会正确处理这里的异步掉电导致的异常。
+执行这个测试，我们可以在最后的异步掉电过程中看到3次命令超时。这个是因为在ioworker退出过程中，设备已经掉电，所以无法处理删除SQ的命令，导致超时。pynvme会正确处理这个异步掉电导致的设备异常。
 
 ```shell
 laptop:~/pynvme▶ sudo python3 -m pytest scripts/cookbook.py::test_power_and_reset --pciaddr=3d:00.0 -s
