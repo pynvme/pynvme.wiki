@@ -13,13 +13,13 @@
 7. [ioworker输出参数](https://github.com/pynvme/pynvme/wiki/ioworker输出参数)
 
 ### 测试脚本实例
-8. trim测试
+8. Trim测试
 3. 性能测试
 4. JEDEC耐久性测试
 5. 非对称的SQ/CQ测试
 6. 数据一致性检查
 7. 多设备多进程测试
-8. 针对FTL特性的测试
+8. Static WL测试
 
 ### 高级特性
 15. 异步掉电测试
