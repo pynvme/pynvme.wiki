@@ -13,19 +13,19 @@
 7. [ioworker输出参数](https://github.com/pynvme/pynvme/wiki/ioworker输出参数)
 
 ### 测试脚本实例
-8. Trim测试
-3. 性能测试
-4. JEDEC耐久性测试
-5. 非对称的SQ/CQ测试
-6. 数据一致性检查
-7. 多设备多进程测试
-8. Static WL测试
+8. [Trim测试](https://github.com/pynvme/pynvme/wiki/Trim测试)
+3. [性能测试](https://github.com/pynvme/pynvme/wiki/性能测试)
+4. [JEDEC耐久性测试](https://github.com/pynvme/pynvme/wiki/JEDEC耐久性测试)
+5. [非对称的SQ/CQ测试](https://github.com/pynvme/pynvme/wiki/非对称的SQ/CQ测试)
+6. [数据一致性检查](https://github.com/pynvme/pynvme/wiki/数据一致性检查)
+7. [多设备多进程测试](https://github.com/pynvme/pynvme/wiki/多设备多进程测试)
+8. [Static WL测试](https://github.com/pynvme/pynvme/wiki/Static WL测试)
 
 ### 高级特性
 15. 异步掉电测试
-16. ioworker的更多参数
-2. IO的记录和回放
 3. 脚本定义的NVMe初始化过程
+1. ioworker的更多参数
+2. IO的记录和回放
 4. AER命令的发送和回收
 5. 数据验证功能的内存消耗
 4. yet another dd
