@@ -16,10 +16,10 @@
 8. [Trim测试](https://github.com/pynvme/pynvme/wiki/Trim测试)
 3. [性能测试](https://github.com/pynvme/pynvme/wiki/性能测试)
 4. [JEDEC耐久性测试](https://github.com/pynvme/pynvme/wiki/JEDEC耐久性测试)
-5. [非对称的SQ/CQ测试](https://github.com/pynvme/pynvme/wiki/非对称的SQ/CQ测试)
+5. [非对称的SQ-CQ测试](https://github.com/pynvme/pynvme/wiki/非对称的SQ-CQ测试)
 6. [数据一致性检查](https://github.com/pynvme/pynvme/wiki/数据一致性检查)
 7. [多设备多进程测试](https://github.com/pynvme/pynvme/wiki/多设备多进程测试)
-8. [Static WL测试](https://github.com/pynvme/pynvme/wiki/Static WL测试)
+8. [Static-WL测试](https://github.com/pynvme/pynvme/wiki/Static-WL测试)
 
 ### 高级特性
 15. 异步掉电测试
