@@ -1,4 +1,4 @@
-pynvme通过Subsystem和Pcie类，提供power和reset操作。Pcie类也可以读写PCIe设备的配置空间。
+pynvme通过Subsystem和Pcie类提供power和reset操作。Pcie类也可以读写PCIe设备的配置空间。
 
 ```python
 def test_power_and_reset(nvme0, nvme0n1, subsystem, pcie):
