@@ -1,4 +1,4 @@
-昨天我们看了一个ioworker的例子，里面包含了许多输入参数的配置。ioworker还有一些参数是用来获取输出数据的。这个脚本里面，我们用output_io_per_second这个参数获取ioworker整个运行时间内每秒发送的IO数目。
+昨天我们看了第一个ioworker的例子，我们接下来会继续看很多很多ioworker的例子。除了输入参数，ioworker还有一些参数是用来获取输出数据的。在这个脚本里面，我们用output_io_per_second这个参数获取ioworker运行时间内每秒发送的IO数目。
 
 ```python
 @pytest.mark.parametrize("iops", [100, 10*1000, 1000*1000])  #L1
@@ -13,10 +13,10 @@ def test_ioworker_fixed_iops(nvme0n1, iops):
     logging.info(output_io_per_second)  #10
 ```
 
-* L1. 指定参数iops，每次测试使用不同的iops配置。
+* L1. 参数化iops，每次测试指定不同的iops压力。
 * L6. ioworker发送4K随机读IO。
-* L7. 每秒发送IO的数量有参数iops指定，并且每个IO之间的间隔是均匀的。
-* L8. 脚本提供一个空的List，用来接收每秒IO数量的数据。
+* L7. 每秒发送IO的数量由参数iops指定，并且每个IO之间的间隔是均匀的。
+* L8. 脚本提供一个空的List，用来接收ioworker返回的数据。
 * L9. 测试持续10秒，启动后等待ioworker结束。
 * L10. 打印接收到的数据。
 
