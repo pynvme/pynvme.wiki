@@ -22,10 +22,10 @@
 8. [Static-WL测试](https://github.com/pynvme/pynvme/wiki/Static-WL测试)
 
 ### 高级特性
-15. 异步掉电测试
-3. 脚本定义的NVMe初始化过程
-1. ioworker的更多参数
-2. IO的记录和回放
-4. AER命令的发送和回收
-5. 数据验证功能的内存消耗
-4. yet another dd
+15. [异步掉电测试](https://github.com/pynvme/pynvme/wiki/异步掉电测试)
+3. [脚本定义的NVMe初始化过程](https://github.com/pynvme/pynvme/wiki/脚本定义的NVMe初始化过程)
+1. [ioworker的更多参数](https://github.com/pynvme/pynvme/wiki/ioworker的更多参数)
+2. [IO的记录和回放](https://github.com/pynvme/pynvme/wiki/IO的记录和回放)
+4. [AER命令的发送和回收](https://github.com/pynvme/pynvme/wiki/AER命令的发送和回收)
+5. [数据验证功能的内存消耗](https://github.com/pynvme/pynvme/wiki/数据验证功能的内存消耗)
+4. [跨界PCIe设备](https://github.com/pynvme/pynvme/wiki/跨界PCIe设备)
