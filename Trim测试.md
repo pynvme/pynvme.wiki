@@ -1,4 +1,4 @@
-Trim操作在NVMe协议通过Dataset Management (DSM)命令来实现，是DSM命令的其中一种Attribute: Deallocation。另外，DSM命令需要构造一个range表来定义dataset。我们来看一下具体如何发起Trim操作。
+Trim操作在NVMe协议通过Dataset Management (DSM)命令来实现，使用DSM命令的其中一种Attribute: Deallocation。另外，DSM命令需要构造一个range表来定义dataset。我们来看一下具体如何发起Trim操作。
 
 ```python
 def test_dsm_trim(nvme0: d.Controller, nvme0n1: d.Namespace):  #L1
@@ -27,11 +27,11 @@ def test_dsm_trim(nvme0: d.Controller, nvme0n1: d.Namespace):  #L1
 * L6. 利用Controller.id_data()方法，获得controller identify数据中的model name和固件版本字符串。
 * L11. 将要trim LBA 0-8K。
 * L12. 在range中定义这一个range。
-* L13. 发送DSM命令，range定义在trimbuf中，并且只有1个range。trim操作对应DSM的属性值是4。
-* L17. 在此trim LBA 0-8K。但这次，我们把0-8K LBA切割成大小相同的512个range。每个小range的定义需要16字节，所以512个range的定义正好用完trimbuf的8K空间。将这些range的定义通过for循环写入trimbuf。
-* L19. 发送DSM命令，range定义在trimbuf中，有512个range。DSM默认的属性值是4，也就是默认执行trim操作，所以这里可以不用传attribute参数。
+* L13. 发送DSM命令，range定义在trimbuf中，并且只有1个range。trim操作对应DSM的属性值是4 (Deallocation)。
+* L17. 再次trim LBA 0-8K。但这次，我们把0-8K LBA切割成大小相同的512个range。每个range的定义需要16字节，所以512个range的定义正好用完trimbuf的8K空间。将这些range的定义通过for循环写入trimbuf。
+* L19. 发送DSM命令，range定义在trimbuf中，有512个range。DSM默认的属性值是4，也就是默认执行trim操作。
 
-下面的测试的结果。
+下面是测试的结果。
 ```shell
 laptop:~/pynvme▶ sudo python3 -m pytest scripts/cookbook.py::test_dsm_trim --pciaddr=3d:00.0
 ================================= test session starts =================================
