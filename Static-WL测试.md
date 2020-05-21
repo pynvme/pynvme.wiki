@@ -41,3 +41,5 @@ def test_static_wear_leveling(nvme0: d.Controller, nvme0n1: d.Namespace, verify)
 * L21. 发起这个ioworker，持续写热数据，理论上会导致Static Wear Leveling触发搬运冷数据。
 * L25. 打印整个过程的IOPS，也可以通过matplotlib画图。
 * L31. 读整个盘，因为声明了verify参数，所以也会校验整个盘的数据。
+
+下图是每秒IOPS的图表，可以观察到大概6000秒的周期性性能下降，这个大概率是由于SWL被触发而导致的。后面性能下降越来越多，则很有可能是SWL没有做好冷热数据分离导致的。
