@@ -1,4 +1,4 @@
-前面所有的测试我们都用Qpair对象来发送IO命令，简单高效。但美中不足的是固定捆绑了SQ和CQ，不能覆盖到所有测试项目。作为补充，pynvme提供了一种基于底层PCIe和Buffer类，完全绕过SPDK驱动，直接在脚本中操作NVMe设备的python space driver (psd)。基于psd，脚本可以定义任意组合方式的SQ/CQ，并在脚本中构造SQE、填入SQ、写doorbell，并且从CQ中读取CQE。整个过程的操作完全在脚本中实现，可以对协议内容做到方方面面的覆盖。
+前面所有的测试我们都用Qpair对象来发送IO命令，简单高效。但美中不足的是固定捆绑了SQ和CQ，不能覆盖到所有测试项目。作为补充，pynvme提供了一种基于底层PCIe和Buffer类，完全绕过SPDK驱动，直接在脚本中操作NVMe设备的python space driver (psd)。基于psd，脚本可以按照任意方式来捆绑SQ/CQ，构造任意SQE、填入SQ任意地方、在任意时刻写doorbell，并从CQ中读取CQE。整个测试过程的细节完全在脚本中实现，可以对协议测试做到更好的覆盖。
 
 ```python
 from psd import IOCQ, IOSQ, PRP, PRPList, SQE, CQE  #L1
@@ -44,11 +44,11 @@ def test_send_cmd_2sq_1cq(nvme0):
     cq.delete()
 ```
 
-* L1. 引入psd模块。psd是pynvme提供的一个纯脚本实现的模块。pynvme具有很强的可扩展性，用户可以在脚本里扩展出各种功能，而无需依赖pynvme的升级。
+* L1. 引入psd模块。psd是pynvme提供的一个纯脚本实现的模块，可以看作pynvme的一个外挂。pynvme具有很强的可扩展性，用户可以在外部脚本里扩展出各种功能，而不用修改pynvme内部的代码。
 * L3. 建立一个IOCQ，深度为10。PRP对应一个4K大小的Buffer，用来存放队列。cqid是1。
 * L4. 这里2行建立2个SQ，深度分别为10和16，sqid分别是1和2，但他们都对应到同一个CQ。这样，我们构造了一组非对称的SQ/CQ队列。
-* L7. 创建一个命令cdw，SQE的初始化参数分别为其dword，从dword0开始。这里定义了一个write zeroes命令。接着填充nsid和cid。
-* L10. 将这个命令写入sq1。但这里没有写doorbell，所以设备并没有接受这个命令。
+* L7. 创建一个命令cdw，SQE的初始化参数是16个dword，从dword0开始，默认值是0。这里定义了一个write zeroes命令。接着填充nsid和cid。
+* L10. 将这个命令写入sq1。但这里没有写doorbell，所以设备并没有接受到这个命令。
 * L12. 从刚才的命令复制另一个拷贝，nsid不变，cid换成不同的值。
 * L15. 将第二条命令写入sq2。
 * L16. 更新sq2的doorbell。
@@ -58,4 +58,4 @@ def test_send_cmd_2sq_1cq(nvme0):
 * L37. 更新CQ的doorbell。
 * L39. 删除所有的SQ和CQ。
 
-用psd来发送IO，我们可以构造任意的命令，构造任意的SQ/CQ，脚本可以控制更多的细节，但作为一种补充手段来提升脚本测试的覆盖度。
+用psd来发送IO，我们可以构造任意的命令，构造任意的SQ/CQ，脚本可以控制更多的细节，作为一种补充手段来提升脚本测试的覆盖度。
