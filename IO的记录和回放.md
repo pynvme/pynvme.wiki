@@ -40,5 +40,5 @@ def test_ioworker_io_sequence_read_write_trim_flush_uncorr(nvme0n1):
 pynvme在完成IO序列记录后，会生成一个IO序列的图表。X轴是时间，Y轴是LBA空间。绿色是读IO，红色和写IO。从这个图表能直观地看出IO序列的大概行为。如下图所示，是Crystal Disk Mark在Windows 10上一次完整运行的IO序列。
 ![记录](./record.png)
 
-在回放后，pynvme会产生另一个延迟时间的统计图表。X轴是延迟时间，Y轴是IO个数。X和Y都是log轴。如下图是一次回放后产生的延迟统计。
+在回放后，pynvme会产生另一个延迟时间的统计图表。X轴是延迟时间，Y轴是IO个数。X和Y都是log轴。如下图是一次回放后产生的延迟统计。可以看到大部分IO都在1ms之内完成，但是也有一段长尾IO一直延续到400ms才能完成。
 ![回放](./replay.png)
