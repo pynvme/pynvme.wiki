@@ -42,4 +42,5 @@ def test_static_wear_leveling(nvme0: d.Controller, nvme0n1: d.Namespace, verify)
 * L25. 打印整个过程的IOPS，也可以通过matplotlib画图。
 * L31. 读整个盘，因为声明了verify参数，所以也会校验整个盘的数据。
 
-下图是每秒IOPS的图表，可以观察到大概6000秒的周期性性能下降，这个大概率是由于SWL被触发而导致的。后面性能下降越来越多，则很有可能是SWL没有做好冷热数据分离导致的。
+下图是每秒IO的图表，可以观察到大概6000秒的周期性性能下降。从时间和填盘速度可以推断SWL被触发了。后面性能下降越来越频繁，则有可能是SWL没有做好冷热数据分离导致的。
+![SWL测试每秒IO图表](./swl_only.png)
