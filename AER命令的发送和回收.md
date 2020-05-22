@@ -30,6 +30,7 @@ def test_aer_with_multiple_sanitize(nvme0, nvme0n1, buf):
 * L13. 每秒检查一次sanitize操作的状态。
 * L19. pynvme发送的AER被触发后，脚本需要先消耗一条CQE。
 * L20. 然后脚本再补发一条AER命令。
+
 如果忽视pynvme在初始化阶段发起的第一条AER，在脚本看来AER命令是先返回，再发送。从下面的测试log来看，AER命令一直保持outstanding，让每次sanitize结束都可以触发AER命令。
 
 ```shell
