@@ -49,6 +49,5 @@ def test_swl_only(nvme0: d.Controller, nvme0n1: d.Namespace, verify):
 
 这张是其中一次SWL运行时的局部放大图，可以看到SWL启动后，测试盘的IOPS性能会大幅下降。
 ![SWL局部放大](./liteon_swl_detail.png)
-通常的client SSD在这部分的处理不会太细致，能够观察到IOPS性能下降。我们也可以修改脚本，来考察SWL对latency的影响。
 
-这样的FTL测试耗时较长，如果能搭配VU命令直接修改FTL的内部管理数据，会更快地产生FTL测试场景。但VU命令由用户定义并实现，这里不展开细讲。
+不同的盘，SWL对IOPS的影响会不一样。我们也可以用类似方法来考察SWL对latency的影响，但这类方法的FTL测试耗时较长并且不能精确控制FTL的行为。如果能搭配VU命令直接修改FTL的内部管理数据，会更快更精准地产生FTL测试场景。但VU命令由用户定义并实现，这里不展开细讲。
