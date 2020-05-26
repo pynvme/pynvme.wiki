@@ -40,15 +40,15 @@ def test_swl_only(nvme0: d.Controller, nvme0n1: d.Namespace, verify):
 * L3. 开始测试之前格式化盘。
 * L6. 获取盘的容量，计算IO数目，通过顺序写可以填满整个盘。
 * L12. 发起ioworker，写整个盘。
-* L22. 发起ioworker，持续写0-10GB这部分LBA空间。所以0-10GB存放热数据，其他LBA空间存放冷数据。理论上，冷数据占据的NAND物理块不会被释放，导致其PE次数和其他热数据占据的NAND物理块的差距会越来越大，最终会触发Static Wear Leveling来搬运冷数据，从而主动释放PE次数较小的NAND物理块。
+* L22. 发起ioworker，写0-10GB这部分LBA空间，持续10小时。所以0-10GB存放热数据，其他LBA空间存放冷数据。理论上，冷数据占据的NAND物理块不会被释放，导致其PE次数和其他热数据占据的NAND物理块的差距会越来越大，最终触发Static Wear Leveling来搬运冷数据，从而主动释放PE次数较小的NAND物理块。
 * L29. 发起ioworker，读全盘并校验数据。
 * L34. 利用matplotlib输出每秒IOPS的图表。
 
-下图输出的每秒IOPS图表，可以观察到大概5000秒周期性的性能下降。从时间和填盘速度看，符合SWL的特点。
+下图是输出的每秒IOPS图表，可以观察到大概5000秒周期性的性能下降。从时间和填盘速度看，符合SWL的特点。
 ![SWL测试每秒IO图表](./swl_liteon.png)
 
 这张是其中一次SWL运行时的局部放大图，可以看到SWL启动后，测试盘的IOPS性能会大幅下降。
 ![SWL局部放大](./liteon_swl_detail.png)
-并不是所有的SSD都能观察到这个现象，但通常client SSD在这部分的处理不会太细致。我们也可以修改脚本，来考察SWL对latency的影响。
+通常的client SSD在这部分的处理不会太细致，能够观察到IOPS性能下降。我们也可以修改脚本，来考察SWL对latency的影响。
 
-这样的FTL测试耗时较长，如果能搭配VU命令直接修改FTL的内部管理数据，会更快地产生FTL测试的场景。但VU命令由用户定义并实现，这里不展开细讲。
+这样的FTL测试耗时较长，如果能搭配VU命令直接修改FTL的内部管理数据，会更快地产生FTL测试场景。但VU命令由用户定义并实现，这里不展开细讲。
