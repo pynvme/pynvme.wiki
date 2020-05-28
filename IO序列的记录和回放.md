@@ -8,7 +8,13 @@
 下图是IO序列记录和回放的基本概念：
 ![流程](./trace.png)
 
-回放IO序列是通过ioworker实现的。下面这个脚本演示了相关参数的使用方法。
+pynvme在完成IO序列的记录后，会生成一个IO序列的图表。X轴是时间，Y轴是LBA空间。绿色是读IO，红色和写IO。从这个图表能直观地看出IO序列的大致行为。如下图所示，是Crystal Disk Mark在Windows 10上运行的IO序列。IO序列的记录文件是一个压缩文件。
+![记录](./record.png)
+
+pynvme提供了工具来回放IO序列的记录文件。在回放IO序列后，pynvme会产生一个延迟时间的统计图表。X轴是延迟时间，Y轴是IO个数。X和Y都是log轴。如下图是一次回放IO后产生的延迟统计。可以看到大部分IO都在1ms之内完成，但是也有一部分长尾IO的延迟长达400ms之久。
+![回放](./replay.png)
+
+回放IO序列的工具是通过ioworker实现的。下面这个脚本演示了相关参数的使用方法。
 
 ```python
 def test_ioworker_io_sequence_read_write_trim_flush_uncorr(nvme0n1):
@@ -36,9 +42,3 @@ def test_ioworker_io_sequence_read_write_trim_flush_uncorr(nvme0n1):
 * L10. 发起ioworker来回放IO，并且返回cmdlog。
 * L13. 确认ioworker运行的时间是否大于IO序列的最长时间。
 * L14. 检查实际完成的IO的命令操作符是否和定义的IO序列一致。
-
-pynvme在完成IO序列的记录后，会生成一个IO序列的图表。X轴是时间，Y轴是LBA空间。绿色是读IO，红色和写IO。从这个图表能直观地看出IO序列的大致行为。如下图所示，是Crystal Disk Mark在Windows 10上运行的IO序列。IO序列的记录文件是一个压缩文件。
-![记录](./record.png)
-
-pynvme提供了工具来回放IO序列的记录文件。在回放IO序列后，pynvme会产生一个延迟时间的统计图表。X轴是延迟时间，Y轴是IO个数。X和Y都是log轴。如下图是一次回放IO后产生的延迟统计。可以看到大部分IO都在1ms之内完成，但是也有一部分长尾IO的延迟长达400ms之久。
-![回放](./replay.png)
