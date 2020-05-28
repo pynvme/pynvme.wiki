@@ -1,4 +1,4 @@
-AER是NVMe规范里面一个比较特殊的命令。这个命令发出后不会返回，一直埋伏着；当出现什么风吹草动，就返回状态给host，以便通知host做某些处理。pynvme自带的nvme初始化过程会发出第一条AER命令。当AER命令被触发返回时，pynvme会抛出一条warning给脚本。一条AER被触发后，脚本需要消耗一条CQE，然后再补发一条AER命令，这样AER就会始终保持有命令outstanding。
+AER是NVMe规范里面一个比较特殊的命令。这个命令发出后不会立刻返回，而是一直埋伏着；当出现什么风吹草动，才返回状态给host，以通知host做某些处理。pynvme自带的nvme初始化过程会发出第一条AER命令。当AER命令被触发返回时，pynvme会抛出一条warning给脚本。一条AER被触发后，脚本需要回收一条CQE。脚本可以控制后续AER命令发送的数量和时机。
 
 ```python
 def test_aer_with_multiple_sanitize(nvme0, nvme0n1, buf):
