@@ -7,7 +7,7 @@ def test_swl_only(nvme0: d.Controller, nvme0n1: d.Namespace, verify):
 
     io_size = 128
     ns_size = nvme0n1.id_data(7, 0)  #L6
-    io_count = ns_size//io_size
+    io_count = ns_size//io_size  # // means divide instead of comment
     logging.info("fill whole drive")
     nvme0n1.ioworker(io_size=io_size,
                      lba_random=False,
