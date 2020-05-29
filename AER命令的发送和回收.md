@@ -31,7 +31,7 @@ def test_aer_with_multiple_sanitize(nvme0, nvme0n1, buf):
 * L19. pynvme发送的AER被触发后，脚本需要先回收一条CQE。
 * L20. 然后脚本再补发一条AER命令。
 
-pynvme先发送第一条AER，是为了让脚本能够捕获预期之外的AER。如果脚本预期有更多AER产生，那需要脚本发送并回收足够的AER命令。下面的测试log能够看到上面脚本保持了足够的AER命令发送，让每次sanitize结束都可以触发AER命令。
+​pynvme默认在NVMe初始化过程中发送第一条AER命令，是为了能让脚本捕获预期之外的AER返回。如果脚本预期有更多AER产生，那需要脚本来发送并回收足够的AER命令。下面的测试log能够看到上面脚本保持了足够的AER命令发送，让每次sanitize结束都可以触发AER命令。
 
 ```shell
 cwd: /home/cranechu/pynvme/
