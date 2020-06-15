@@ -160,7 +160,7 @@ When these 2 callback functions are not provided for a subsystem object, it just
 
 ## v1.8 and earlier
 
-Pynvme can verify LBA's CRC32, but it was a global feature. When it is enabled, it is enabled on all namespaces. 
+Pynvme can verify LBA's CRC32, but it was a global feature enabled by `d.config()`. When it is enabled, it is enabled on all namespaces. 
 
 ## v1.9 release
 
