@@ -16,44 +16,26 @@ Now, we create pcie object first, and controller object is created on pcie objec
    nvme0 = d.Controller(pcie)
 ```
 
-v1.9 supports raw pcie device tests, which may not be NVMe devices. And the BDF address now is a string instead of bytes. In v1.9, we can even initialize NVMe device in the scripts instead of driver. 
+v1.9 supports raw pcie device tests, which may not be NVMe devices. And the BDF address now is a string instead of bytes. In v1.9, we can even define the NVMe initialization process in the scripts instead of pynvme driver. 
 
 ```python
-   # 1. set pcie registers
-   pcie = d.Pcie(pciaddr)
-   pcie.aspm = 0
+def test_init_nvme_customerized(pcie):
+    def nvme_init(nvme0):
+        nvme0[0x14] = 0
+        while not (nvme0[0x1c]&0x1) == 0: pass
+        nvme0.init_adminq()
+        nvme0[0x14] = 0x00460000
+        nvme0[0x14] = 0x00460001
+        while not (nvme0[0x1c]&0x1) == 1: pass
+        nvme0.identify(d.Buffer(4096)).waitdone()
+        nvme0.init_ns()
+        nvme0.setfeatures(0x7, cdw11=0x00ff00ff).waitdone()
+        nvme0.getfeatures(0x7).waitdone()
+        aerl = nvme0.id_data(259)+1
+        for i in range(aerl):
+            nvme0.aer()
 
-   # 2. disable cc.en and wait csts.rdy to 0
-   nvme0 = d.Controller(pcie, skip_nvme_init=True)
-   nvme0[0x14] = 0
-   while not (nvme0[0x1c]&0x1) == 0: pass
-
-   # 3. set admin queue registers
-   nvme0.init_adminq()
-
-   # 4. set register cc
-   nvme0[0x14] = 0x00460000
-
-   # 5. enable cc.en
-   nvme0[0x14] = 0x00460001
-
-   # 6. wait csts.rdy to 1
-   while not (nvme0[0x1c]&0x1) == 1: pass
-
-   # 7. identify controller
-   nvme0.identify(d.Buffer(4096)).waitdone()
-
-   # 8. create and identify all namespace
-   nvme0.init_ns()
-
-   # 9. set/get num of queues
-   nvme0.setfeatures(0x7, cdw11=0x00ff00ff).waitdone()
-   nvme0.getfeatures(0x7).waitdone()
-
-   # 10. send out all aer
-   aerl = nvme0.id_data(259)+1
-   for i in range(aerl):
-       nvme0.aer()
+    nvme0 = d.Controller(pcie, nvme_init_func=nvme_init)
 ```
 
 # AER is a normal admin command now
