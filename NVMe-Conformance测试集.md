@@ -1,4 +1,46 @@
-pynvme提供了一个易用、强大的NVMe设备测试脚本开发平台，我们帮助用户开发自己的测试脚本。除此之外，我们也开发了很多通用的测试脚本让客户直接使用，其中包括NVMe Conformance测试集。如有需要获取这个Conformance测试集的脚本，请发邮件至：cranechu@gmail.com。用户将脚本拷贝或者clone到pynvme/scripts目录下即可。但是如果您还没有安装pynvme，并且想快速尝试一下我们的Conformance测试，那就请按照下面的步骤来创建一个USB盘上的pynvne测试环境吧。
+pynvme提供了一个易用、强大的NVMe设备测试脚本开发平台，我们帮助用户开发自己的测试脚本。除此之外，我们也开发了很多通用的测试脚本让客户直接使用，其中包括NVMe Conformance测试集。如有需要获取这个Conformance测试集的脚本，请发邮件至：cranechu@gmail.com。用户将脚本拷贝或者clone到pynvme/scripts目录下即可。目前我们提供如下测试文件：
+```shell
+laptop:~/pynvme/scripts/conformance▶ tree
+.
+├── 01_admin_cmd
+│   ├── abort_test.py
+│   ├── aer_test.py
+│   ├── dst_test.py
+│   ├── features_test.py
+│   ├── firmware_test.py
+│   ├── format_test.py
+│   ├── identify_test.py
+│   ├── logpage_test.py
+│   ├── mi_test.py
+│   ├── queue_test.py
+│   └── sanitize_test.py
+├── 02_nvm_cmd
+│   ├── compare_test.py
+│   ├── deallocate_test.py
+│   ├── flush_test.py
+│   ├── read_test.py
+│   ├── verify_test.py
+│   ├── write_test.py
+│   ├── write_uncorrectable_test.py
+│   └── write_zeroes_test.py
+├── 03_features
+│   ├── power_management_test.py
+│   ├── reset_test.py
+│   └── write_protect_test.py
+├── 04_registers
+│   ├── controller_test.py
+│   ├── pcie_test.py
+│   └── power_test.py
+├── 05_controller
+│   ├── arbitration_test.py
+│   ├── interrupt_test.py
+│   ├── prp_test.py
+│   ├── sq_cq_test.py
+│   └── sqe_cqe_test.py
+└── 06_tcg
+```
+
+但是如果您还没有安装pynvme，并且想快速尝试一下我们的Conformance测试，那就请按照下面的步骤来创建一个USB盘上的pynvne测试环境吧。
 
 ### 制作Fedora启动盘
 
@@ -43,7 +85,7 @@ make setup
 
 3. 如果上面的`identify_nvme`能找到正确的NVMe待测设备，那我们就可以执行Conformance测试了。
 ```shell
-make test TESTS=scripts/conformance
+make test TESTS=./scripts/conformance
 ```
 ![test conformance](5_test_conformance.JPG)
 
