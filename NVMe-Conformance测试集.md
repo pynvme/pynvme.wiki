@@ -94,4 +94,4 @@ make test TESTS=./scripts/conformance
 less test_*.log
 ```
 
-这样我们就完成了一次Conformance测试。由于Fedora启动盘无法保持任何用户数据，所以重新启动之后需要再次安装pynvme环境才能运行测试。这里我们直接从pip获取pynvme的二进制库文件，省去了编译源代码的时间。但如果您需要开发pynvme或者测试脚本，那还是需要找一块SATA盘来安装Fedora并编译pynvme的源代码，请参考pynvme的文档：https://pynvme.readthedocs.io/install.html。
+这样我们就完成了一次Conformance测试。由于Fedora启动盘无法保持任何用户数据，所以重新启动之后需要再次安装pynvme环境才能运行测试。这里我们直接从pip获取pynvme的二进制库文件，省去了编译源代码的时间。但如果您需要开发pynvme或者测试脚本，那还是需要找一块SATA盘来安装Fedora并编译pynvme的源代码，请参考pynvme的文档：https://pynvme.readthedocs.io/install.html 。
