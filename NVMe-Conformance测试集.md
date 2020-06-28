@@ -1,4 +1,4 @@
-pynvme提供了一个易用、强大的NVMe设备测试脚本开发平台，我们帮助用户开发自己的测试脚本。除此之外，我们也开发了很多通用的测试脚本，其中包括NVMe Conformance测试集。如有需要获取这个Conformance测试集的脚本，请发邮件至：cranechu@gmail.com。用户将脚本拷贝或者clone到pynvme/scripts目录下即可。但是如果您还没有安装pynvme，并且想快速尝试一下我们的Conformance测试，那就请按照下面的步骤来创建一个USB盘上的pynvne测试环境吧。
+pynvme提供了一个易用、强大的NVMe设备测试脚本开发平台，我们帮助用户开发自己的测试脚本。除此之外，我们也开发了很多通用的测试脚本让客户直接使用，其中包括NVMe Conformance测试集。如有需要获取这个Conformance测试集的脚本，请发邮件至：cranechu@gmail.com。用户将脚本拷贝或者clone到pynvme/scripts目录下即可。但是如果您还没有安装pynvme，并且想快速尝试一下我们的Conformance测试，那就请按照下面的步骤来创建一个USB盘上的pynvne测试环境吧。
 
 ### 制作Fedora启动盘
 
@@ -8,7 +8,7 @@ pynvme提供了一个易用、强大的NVMe设备测试脚本开发平台，我�
 
 ### 启动Fedora
 
-制作好Fedora启动盘后，我们把待测的NVMe盘接上测试主机（请移除其他硬盘和SSD），并从USB盘启动测试主机，进入Fedora 32的桌面环境。我们这里不用安装Fedora，直接在Live桌面环境下安装pynvme。
+制作好Fedora启动盘后，我们把待测的NVMe盘接上测试主机（请移除其他硬盘和SSD），并从USB盘启动测试主机，进入Fedora 32的桌面环境。我们这里不用安装Fedora，直接点Try Fedora。
 ![try fedora](1_try_fedora.png)
 
 ### 安装pynvme
