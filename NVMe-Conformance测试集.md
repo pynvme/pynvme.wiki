@@ -2,41 +2,40 @@ pynvme提供了一个易用、强大的NVMe设备测试脚本开发平台，我�
 
 ### 制作Fedora启动盘
 
-在Fedora Linux主页上下载并安装Windows版本的Fedora Media Writer。https://getfedora.org/en/workstation/download/。
-
+在Fedora Linux主页上下载并安装Windows版本的Fedora Media Writer。https://getfedora.org/en/workstation/download/
+![install fedora](0_install_fedora.png)
 插入一个空白的USB盘，然后运行Fedora Media Writer。按照提示，选择Fedora 32 Workstation。Fedora Media Write会自动下载并刻录OS到USB盘。
 
 ### 启动Fedora
 
 制作好Fedora启动盘后，我们把待测的NVMe盘接上测试主机（请移除其他硬盘和SSD），并从USB盘启动测试主机，进入Fedora 32的桌面环境。我们这里不用安装Fedora，直接在Live桌面环境下安装pynvme。
+![try fedora](1_try_fedora.png)
 
 ### 安装pynvme
 
-1. 确认连上互联网。
+1. 确认连上互联网，可以选择WIFI热点。
+![connect network](2_connect_network.png)
 
-2. 切换到root用户。
+2. 按Window键，输入`terminal`，回车打开命令行终端。
+![open terminal](3_open_terminal.png)
+
+3. 切换到root用户，安装make和pynvme。
 ```shell
 sudo su
-```
-
-3. 安装make。
-```shell
 dnf install make -y
-```
-
-4. 安装pynvme。
-```shell
 pip install pynvme
 ```
+![install pynvme](4_install_pynvme.png)
 
 ### 运行测试
 
-1. 切换到pynvme目录
+1. 安装pynvme完成之后，我们先切换到pynvme目录。依然需要使用root用户来运行测试。
 ```shell
+sudo su
 cd /usr/local/pynvme
 ```
 
-2. 准备pynvme运行时环境
+2. 准备pynvme运行时环境，并运行`identify_nvme`。
 ```shell
 make setup
 ./identify_nvme
@@ -46,10 +45,11 @@ make setup
 ```shell
 make test TESTS=scripts/conformance
 ```
+![test conformance](5_test_conformance.jpg)
 
 4. 获取测试log
 ```shell
 less test_*.log
 ```
 
-这样我们就完成了一次Conformance测试。由于Fedora启动盘无法保持任何用户数据，所以重新启动之后需要再次安装pynvme环境才能运行测试。这里我们直接从pip获取pynvme的二进制库文件，免去了编译源代码的时间。但如果您需要开发pynvme或者测试脚本，那还是需要找一块SATA盘来安装Fedora并编译pynvme的源代码，请参考pynvme的文档。
+这样我们就完成了一次Conformance测试。由于Fedora启动盘无法保持任何用户数据，所以重新启动之后需要再次安装pynvme环境才能运行测试。这里我们直接从pip获取pynvme的二进制库文件，省去了编译源代码的时间。但如果您需要开发pynvme或者测试脚本，那还是需要找一块SATA盘来安装Fedora并编译pynvme的源代码，请参考pynvme的相关文档。
