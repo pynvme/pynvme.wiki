@@ -14,10 +14,10 @@ pynvme提供了一个易用、强大的NVMe设备测试脚本开发平台，我�
 ### 安装pynvme
 
 1. 确认连上互联网，可以选择WIFI热点。
-![connect network](2_connect_network.png)
+![connect network](2_connect_network.PNG)
 
 2. 按Window键，输入`terminal`，回车打开命令行终端。
-![open terminal](3_open_terminal.png)
+![open terminal](3_open_terminal.PNG)
 
 3. 切换到root用户，安装make和pynvme。
 ```shell
