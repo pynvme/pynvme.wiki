@@ -41,11 +41,11 @@ make setup
 ./identify_nvme
 ```
 
-3. 如果上面的identify_nvme能找到正确的NVMe待测设备，那我们就可以执行Conformance测试了。
+3. 如果上面的`identify_nvme`能找到正确的NVMe待测设备，那我们就可以执行Conformance测试了。
 ```shell
 make test TESTS=scripts/conformance
 ```
-![test conformance](5_test_conformance.jpg)
+![test conformance](5_test_conformance.JPG)
 
 4. 测试结束后，可以获取测试的log文件。
 ```shell
