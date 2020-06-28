@@ -12,5 +12,6 @@ make test TESTS=scripts/conformance
 ### 启动Fedora
 制作好Fedora启动盘后，我们关闭电脑。移除主板上的所有硬盘或者SSD，并只接上一块待测试的NVMe盘。然后重启电脑，并从刚才制作好的USB盘启动，进入Fedora 32的桌面环境。我们这里不用安装Fedora，只是先Try一下。
 
-###
-点击
+### 下载pynvme
+1. 确认连上互联网，有线或者WIFI都可以。
+2. 
