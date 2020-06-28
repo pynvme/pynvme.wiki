@@ -4,11 +4,11 @@ pynvme提供了一个易用、强大的NVMe设备测试脚本开发平台，我�
 
 在Fedora Linux主页上下载并安装Windows版本的Fedora Media Writer。https://getfedora.org/en/workstation/download/
 ![install fedora](0_install_fedora.png)
-插入一个空白的USB盘，然后运行Fedora Media Writer。按照提示，选择Fedora 32 Workstation。Fedora Media Write会自动下载并刻录OS到USB盘。
+插入一个空白的USB盘，然后运行Fedora Media Writer。按照提示，选择Fedora Workstation 32。Fedora Media Write会自动下载并刻录OS到USB盘。
 
 ### 启动Fedora
 
-制作好Fedora启动盘后，我们把待测的NVMe盘接上测试主机（请移除其他硬盘和SSD），并从USB盘启动测试主机，进入Fedora 32的桌面环境。我们这里不用安装Fedora，直接点Try Fedora。
+制作好Fedora启动盘后，我们把待测的NVMe盘接上测试主机（请移除其他硬盘和SSD），并从USB盘启动测试主机，进入Fedora 32的桌面环境。我们这里不用安装Fedora，点Try Fedora。
 ![try fedora](1_try_fedora.png)
 
 ### 安装pynvme
@@ -41,13 +41,13 @@ make setup
 ./identify_nvme
 ```
 
-3. 执行Conformance测试
+3. 如果上面的identify_nvme能找到正确的NVMe待测设备，那我们就可以执行Conformance测试了。
 ```shell
 make test TESTS=scripts/conformance
 ```
 ![test conformance](5_test_conformance.jpg)
 
-4. 获取测试log
+4. 测试结束后，可以获取测试的log文件。
 ```shell
 less test_*.log
 ```
