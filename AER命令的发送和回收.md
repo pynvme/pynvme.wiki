@@ -1,4 +1,4 @@
-AER是NVMe规范里面一个比较特殊的命令。这类命令发出后不会立刻返回，而是一直埋伏着。当出现什么风吹草动，才返回状态给host，以通知host做某些处理。pynvme自带的nvme初始化过程会发出第一条AER命令。当AER命令被触发返回时，pynvme会抛出一条warning给脚本。一条AER被触发后，脚本需要回收一条CQE。脚本可以控制后续AER命令发送的数量和时机。
+AER是NVMe规范里面一个比较特殊的命令。这类命令发出后不会立刻返回，而是一直埋伏着。当出现什么风吹草动，才返回状态给host，以通知host做某些处理。pynvme自带的nvme初始化过程会发出第一条AER命令。当AER命令被触发返回时，pynvme会抛出一条warning给脚本。一条AER被触发后，pynvme会自动补发一条AER命令。脚本可以控制AER命令发送的数量和时间，并定义回调函数。
 
 ```python
 def test_aer_with_multiple_sanitize(nvme0, nvme0n1, buf):
@@ -18,9 +18,6 @@ def test_aer_with_multiple_sanitize(nvme0, nvme0n1, buf):
                 nvme0.getlogpage(0x81, buf, 20).waitdone()
                 progress = buf.data(1, 0)*100//0xffff
                 logging.info("%d%%" % progress)
-
-        nvme0.waitdone()  #L19
-        nvme0.aer()  #L20
 ```
 
 * L2. 检查测试盘是否支持sanitize操作。如果不支持，跳过这个测试。
@@ -28,10 +25,8 @@ def test_aer_with_multiple_sanitize(nvme0, nvme0n1, buf):
 * L8. 发出一条sanitize命令并等待结束。
 * L11. 在下面检测sanitize操作状态的时候，期望AER被触发。
 * L13. 每秒检查一次sanitize操作的状态。
-* L19. pynvme发送的AER被触发后，脚本需要先回收一条CQE。
-* L20. 然后脚本再补发一条AER命令。
 
-​pynvme默认在NVMe初始化过程中发送第一条AER命令，是为了能让脚本捕获预期之外的AER返回。如果脚本预期有更多AER产生，那需要脚本来发送并回收足够的AER命令。下面的测试log能够看到上面脚本保持了足够的AER命令发送，让每次sanitize结束都可以触发AER命令。
+​pynvme默认在NVMe初始化过程中发送第一条AER命令，是为了能让脚本捕获预期之外的AER返回。~~如果脚本预期有更多AER产生，那需要脚本来发送并回收足够的AER命令。~~ pynvme在捕获AER命令的CQE后，会自动补发一条AER命令。AER命令的CQE不会占用waitdone参数中指定的回收命令条数。下面的测试log能够看到上面脚本保持了足够的AER命令发送，让每次sanitize结束都可以触发AER命令。
 
 ```shell
 cwd: /home/cranechu/pynvme/
