@@ -77,21 +77,20 @@ sudo su
 cd /usr/local/pynvme
 ```
 
-2. 准备pynvme运行时环境，并运行`identify_nvme`。
+2. 准备pynvme运行时环境。
 ```shell
 make setup
-./identify_nvme
 ```
 
-3. 如果上面的`identify_nvme`能找到正确的NVMe待测设备，那我们就可以执行Conformance测试了。
+3. 执行Conformance测试。
 ```shell
 make test TESTS=./scripts/conformance
 ```
 ![test conformance](5_test_conformance.JPG)
 
-4. 测试结束后，可以获取测试的log文件。
+4. 测试结束后，可以获取测试的log文件。这样我们就完成了一次Conformance测试。
 ```shell
 less test_*.log
 ```
 
-这样我们就完成了一次Conformance测试。由于Fedora启动盘无法保持任何用户数据，所以重新启动之后需要再次安装pynvme环境才能运行测试。这里我们直接从pip获取pynvme的二进制库文件，省去了编译源代码的时间。但如果您需要开发pynvme或者测试脚本，那还是需要找一块SATA盘来安装Fedora并编译pynvme的源代码，请参考pynvme的文档：https://pynvme.readthedocs.io/install.html 。
+由于Fedora启动盘无法保持任何用户数据，所以重新启动之后需要再次安装pynvme环境才能运行测试。这里我们直接从pip获取pynvme的二进制库文件，省去了编译源代码的时间。但如果您需要开发pynvme或者测试脚本，那还是需要找一块SATA盘来安装Fedora并编译pynvme的源代码。关于pynvme的使用和脚本开发，请参考文档：https://pynvme.readthedocs.io/install.html 。
