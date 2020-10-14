@@ -1,4 +1,4 @@
-pynvme提供了一个易用、强大的NVMe设备测试脚本开发平台，我们帮助用户开发自己的测试脚本。除此之外，我们也开发了很多通用的测试脚本让客户直接使用，其中包括NVMe Conformance测试集。如有需要获取这个Conformance测试集的脚本，请发邮件至：cranechu@gmail.com。用户将脚本拷贝或者clone到pynvme/scripts目录下即可。目前我们提供如下测试文件：
+pynvme提供了一个易用、强大的NVMe设备测试脚本开发平台，我们帮助用户开发自己的测试脚本。除此之外，我们也开发了很多通用的测试脚本让客户直接使用，其中包括NVMe Conformance测试集。用户可以将脚本下载解压或者clone到pynvme/scripts目录下。目前我们提供如下测试文件：
 ```shell
 laptop:~/pynvme/scripts/conformance▶ tree
 .
