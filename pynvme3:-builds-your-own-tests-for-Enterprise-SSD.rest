@@ -1,10 +1,19 @@
 Introduction
 ============
 
+Pynvme is an user-space NVMe test driver with Python API. It is an open, fast, and extensible solution for SSD developers and test engineers to build their own tests intuitively. 
+
+Pynvme is widely used in the industry, including both client and enterprise developing teams. We have received many feedback and requirements related with enterprise SSD testing specifically. So, we decided to kick off pynvme3 which is the successor of pynvme. The existed open source pynvme 2.x will be maintained as an open source project, and we will keep to develop test scripts in this open source project. In the progress of pynvme3 development, if we have any new features or bugfixes which are also applied to Client SSD, we will back-port them to pynvme 2.x open source project. However, pynvme3 is a commercial software dedicated for Enterprise SSD testing. 
+
+NVMe over fabrics are interesting, and actually pynvme 2.x has already supported NVMe over TCP. But pynvme3 only focus on PCIe SSD. 
+
+We organize this pynvme3 product specification following NVMe specification 1.4a. Please read and give us feedback. We will keep it updated. 
+
+
 Background
 ----------
 
-Storage is important to client computers, data centers and enterprise servers. NVMe is a fast growing standard of storage in the era of Solid State Storage. However, we were still using traditional testing tools which are not designed for NVMe compatibility, performance, reliability and rapid evolution. These tools became the bottleneck of the project. First, most of the existed tools do not provide source code or API, so it is very difficult to be integrited into the automatic test flow, which is critical to Agile project management. Second, many testing tools are developed in HDD/SATA era, so it cannot consistently benchmark the super-fast NVMe SSD. Last but not least, NVMe specification is keeping growing, but the testing tools cannot be changed rapidly. Then, pynvme comes.
+Storage is important to client computers, data centers and enterprise servers. NVMe is a fast growing standard of storage in the era of Solid State Storage. However, we were still using traditional testing tools which are not designed for NVMe compatibility, performance, reliability and rapid evolution. These tools became the bottleneck of the project. First, most of the existed tools do not provide source code or API, so it is very difficult to be integrated into the automatic test flow, which is critical to Agile project management. Second, many testing tools are developed in HDD/SATA era, so it cannot consistently benchmark the super-fast NVMe SSD. Last but not least, NVMe specification is keeping growing, but the testing tools cannot be changed rapidly. Then, pynvme comes.
 
 
 Design
@@ -52,15 +61,9 @@ We then wrap all these SPDK and pynvme functions in a Python module. Users can u
        qpair.waitdone(2)
        assert read_buf[10:21] == b'hello world'
 
-Now, let's install pynvme to execute test scripts.
 
-Features
-========
-
-In order to fully test NVMe devices for functionality, performance and even endurance, pynvme supports many features about NVMe controller, namespace, as well as PCIe and otheir essential parts in the system. 
-
-PCIe
-----
+System Bus (PCI Express) Registers
+==================================
 
 NVMe devices are firstly PCIe devices, so we need to management the PCIe resources. Pynvme can access NVMe device's PCI memory space and configuration space, including all capabilities.
 
@@ -73,11 +76,12 @@ NVMe devices are firstly PCIe devices, so we need to management the PCIe resourc
    pcie.aspm = 2                   # set ASPM control to enable L1 only
    pcie.power_state = 3            # set PCI PM power state to D3hot
    
-Actually, pynvme can also test non-NVMe PCIe devices. 
 
+Controller Registers
+====================
 
-Buffer
-------
+Data Structures
+===============
 
 In order to transfer data with NVMe devices, users need to allocate and provide the `Buffer` to IO commands. In this example, it allocates a 512-byte buffer, and get identify data of the controller in this buffer. We can also give a name to the buffer. 
 
@@ -118,9 +122,22 @@ Users can also specify argument `pvalue` and `ptype` in `Namespace.ioworker()` i
 
 The first 8-byte and the last 8-byte of each LBA are not filled by the data pattern. The first 8-byte is the LBA address, and the last 8-byte is a token which changes on every LBA written.
 
+Qpair
+-----
 
-Controller
-----------
+In pynvme, we combine a Submission Queue and a Completion Queue as a Qpair. The Admin `Qpair` is created within the `Controller` object implicitly. However, we need to create IO `Qpair` explicitly for IO commands. We can specify the queue depth for IO Qpairs. Scripts can delete both SQ and CQ by calling `Qpair.delete()`.
+
+.. code-block:: python
+
+   qpair = d.Qpair(nvme0, 10)
+   # ...
+   qpair.delete()
+
+   
+Similar to Admin Commands, we use `Qpair.waitdone()` to wait IO commands complete.
+
+Admin Command Set
+=================
 
 .. image:: ./pic/controller.png
    :target: ./pic/controller.png
@@ -366,19 +383,7 @@ One script can be executed multiple times with different NVMe drives' BDF addres
    laptop:~▶ sudo python3 -m pytest scripts/cookbook.py::test_verify_partial_namespace -s --pciaddr=02:00.0
 
    
-Qpair
------
 
-In pynvme, we combine a Submission Queue and a Completion Queue as a Qpair. The Admin `Qpair` is created within the `Controller` object implicitly. However, we need to create IO `Qpair` explicitly for IO commands. We can specify the queue depth for IO Qpairs. Scripts can delete both SQ and CQ by calling `Qpair.delete()`.
-
-.. code-block:: python
-
-   qpair = d.Qpair(nvme0, 10)
-   # ...
-   qpair.delete()
-
-   
-Similar to Admin Commands, we use `Qpair.waitdone()` to wait IO commands complete.
 
 Interrupt
 ^^^^^^^^^
